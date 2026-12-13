@@ -1,0 +1,15 @@
+/*/
+*.json
+*.jsonl
+*.log
+*.tmp
+.env*
+*.pem
+*.key
+/panel.html
+/panel-kursy.js
+/panel-wersja.js
+/portfel-5m-panel.js
+/proby-d-panel.js
+/widok.przed-*.html
+/brief-*.md

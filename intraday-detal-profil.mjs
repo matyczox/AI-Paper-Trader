@@ -1,0 +1,1 @@
+export const retailMode = 'kontrola'

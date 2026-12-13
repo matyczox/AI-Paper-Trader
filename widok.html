@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfel AI | Symulacja</title>
+<style>
+:root{color-scheme:dark;--bg:#050507;--bg-top:#18214d;--card:rgba(255,255,255,.06);--card-solid:#15161d;--tile:rgba(255,255,255,.075);--sub:rgba(255,255,255,.045);--line:rgba(255,255,255,.07);--ink:#f5f5f7;--dim:#8f91a2;--accent:#7b5cff;--accent-soft:rgba(123,92,255,.2);--accent-ink:#c3b5ff;--blue:#72aafa;--mint:#2fd492;--red:#ff6474;--yellow:#f6c14b;--side:88px;--gut:26px;--r:20px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg-top) 0,#0d1129 300px,var(--bg) 720px) no-repeat;background-color:var(--bg);color:var(--ink);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{margin-left:var(--side);padding:20px var(--gut) 40px;max-width:calc(1360px + var(--side))}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,select{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.num,td,.big,.stat b{font-variant-numeric:tabular-nums}
+/* Pasek boczny: znak, zakładki jako ikony z podpisem */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;background:rgba(5,6,12,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.brand{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent);margin-bottom:14px}
+.brand::before{content:"";width:14px;height:11px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:skewY(-24deg)}
+.tabs{display:flex;flex-direction:column;gap:4px;width:100%;padding:0 8px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:8px 2px 7px;border:0;border-radius:14px;background:transparent;color:var(--dim);font-size:11px;font-weight:500;line-height:1.15;cursor:pointer;text-align:center}
+.tabs button svg{width:38px;height:30px;padding:5px 9px;border-radius:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{color:var(--ink)}
+.tabs button:hover svg{background:var(--tile)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink)}
+.tabs button[aria-selected="true"] svg{background:var(--accent);color:#fff}
+.side-foot{margin-top:auto;font-size:10px;color:var(--dim);text-align:center;line-height:1.3}
+[role="tabpanel"]:focus,[role="tabpanel"]:focus-visible{outline:none}
+/* Karty bez ramek, duże promienie */
+h1,h2,h3{margin:0;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:17px;font-weight:600}
+.card{min-width:0;background:var(--card);border-radius:var(--r);padding:18px 20px;margin-top:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+.card-header small{display:block;margin-top:3px}
+.card p{margin:.45rem 0 .6rem}
+.meta,.metric small{font-size:12.5px;color:var(--dim)}
+.pos{color:var(--mint)}.neg,.warning{color:var(--red)}.dim{color:var(--dim)}
+.warning:empty{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.grid.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid>.card,[role="tabpanel"]>.card:first-child,[role="tabpanel"]>.grid:first-child,[role="tabpanel"]>.hero:first-child{margin-top:0}
+.page-title{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:2px 2px 16px}
+.more{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--tile);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.more::after{content:"›";font-size:17px;line-height:1;color:var(--dim)}
+.more:hover{background:rgba(255,255,255,.13);text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--tile);font-size:12.5px;font-weight:500;white-space:nowrap;color:#e3e3ea}
+.pill.accent{box-shadow:inset 0 0 0 1.5px var(--accent);background:rgba(123,92,255,.14);color:#e6e0ff}
+.mark{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:650;letter-spacing:-.02em;color:#fff;background:var(--c,var(--accent))}
+.mark.soft{background:color-mix(in srgb,var(--c,var(--accent)) 24%,transparent);color:var(--c,var(--accent-ink))}
+
+/* ===== Przegląd ===== */
+.ov{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:14px;grid-template-areas:"status status" "live live" "trials market" "trials studies" "trials progress";min-height:calc(100vh - 40px)}
+.ov>.card{margin:0;display:flex;flex-direction:column}
+ .ov-live{grid-area:live}
+.ov-studies{grid-area:studies}
+html[data-sol-paused] .ov{grid-template-rows:auto auto auto;grid-template-areas:"status status" "trials market" "trials studies"}
+html[data-sol-paused] .ov-live,html[data-sol-paused] .ov-progress,html[data-sol-paused] #t-portfel{display:none}
+@media(max-width:720px){html[data-sol-paused] .ov{grid-template-areas:"status" "trials" "market" "studies"}}
+.study-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.study-account{min-width:0;padding:10px;background:rgba(255,255,255,.04);border-radius:12px}
+.study-account>strong{display:block;margin:4px 0 7px;font-variant-numeric:tabular-nums}
+.study-account p,.study-activity p{margin:3px 0;font-size:.79rem}
+.d-quote{display:inline;font-variant-numeric:tabular-nums}
+.d-live-time{white-space:nowrap;font-size:.76rem}
+.d-live-time[data-live="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#57e2b6;margin-right:5px}
+.study-a-inline{border-top:1px solid var(--line)}
+@media(max-width:520px){.study-accounts{grid-template-columns:1fr}}
+.live-metrics{display:flex;flex-wrap:wrap;gap:12px 24px}
+.live-metrics .metric{min-width:100px}.live-metrics strong{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.live-info{display:flex;flex-wrap:wrap;gap:8px 20px}.live-orders th,.live-orders td{text-align:left;white-space:nowrap}
+.arena-card{grid-column:1/-1}.arena{margin-top:12px}.arena-table th,.arena-table td{padding:5px 14px 5px 0}.arena-count{margin-top:8px}
+.live-stack{display:grid;gap:14px}.live-note{padding:12px 0;border-top:1px solid var(--line)}
+.ov-status{grid-area:status}.ov-trials{grid-area:trials}.ov-market{grid-area:market}.ov-progress{grid-area:progress}
+/* Status: jedno słowo czytelne z daleka i fakty w jednej linii */
+.ov-status{flex-direction:row!important;align-items:center;gap:28px;padding:16px 24px;background:linear-gradient(100deg,color-mix(in srgb,var(--st) 22%,transparent),var(--card) 46%)}
+.ov-status{--st:var(--dim)}
+.ov-status[data-state="ok"]{--st:var(--mint)}.ov-status[data-state="warn"]{--st:var(--yellow)}.ov-status[data-state="bad"]{--st:var(--red)}
+.state{display:flex;align-items:center;gap:14px;min-width:0;flex:0 1 auto}
+.state-dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:var(--st);box-shadow:0 0 0 6px color-mix(in srgb,var(--st) 22%,transparent)}
+.state-word{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--st);white-space:nowrap}
+.state-reason{display:block;margin-top:6px;font-size:13px;color:color-mix(in srgb,var(--st) 70%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.facts{display:flex;gap:10px;margin-left:auto;flex:0 0 auto}
+.stat{padding:9px 14px;border-radius:14px;background:var(--sub);min-width:0}
+.stat b{display:block;font-size:16px;font-weight:600;white-space:nowrap}
+.stat span{display:block;font-size:12px;color:var(--dim);margin-top:1px;white-space:nowrap}
+/* Wyniki prób: B duża liczba, pozostałe jako wiersze */
+.hero-label{display:flex;align-items:center;gap:8px;font-size:14px;color:#d8d8e2;font-weight:500}
+.hero-label i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.big{display:block;font-size:44px;font-weight:700;letter-spacing:-.035em;line-height:1.05;margin:8px 0 6px;white-space:nowrap}
+.big small{font-size:26px;font-weight:650;letter-spacing:-.02em}
+.big em{font-style:normal;font-size:22px;font-weight:600;color:#d4d4de;margin-left:8px;letter-spacing:0}
+.change{font-size:14px;color:var(--dim)}
+.change b{font-weight:600}
+.spark{display:block;width:100%;height:96px;margin:12px 0 6px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:13px;min-height:56px;padding:7px 6px;border-radius:14px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font-size:14.5px}
+.row+.row{margin-top:1px}
+.row .two{min-width:0;flex:1}
+.row .two b{display:block;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .two span{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .val{text-align:right;flex:0 0 auto;white-space:nowrap}
+.row .val b{display:block;font-weight:560}
+.row .val span{display:block;font-size:12.5px}
+button.row{cursor:pointer}
+button.row:hover{background:rgba(255,255,255,.045)}
+button.row[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--accent);background:rgba(123,92,255,.1)}
+.ov-trials .rows{display:grid;gap:8px}
+.session-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.session-step{display:grid;gap:4px;min-width:95px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.session-step small,.order-value small{color:var(--muted);font-size:.75rem}
+.session-step b,.order-value b{font-variant-numeric:tabular-nums}
+.order-preview{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.overview-orders{display:grid;gap:8px;margin-top:10px}
+.overview-orders .order-preview{margin-top:0}
+.overview-orders[hidden],.spark[hidden]{display:none}
+.order-value{display:grid;gap:3px}
+.sol-outlook{margin-top:12px}
+.sol-outlook[hidden]{display:none}
+.sol-outlook h3{font-size:.9rem;margin:0 0 7px}
+.sol-outlook p{margin:0}
+.sol-candidates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:var(--gap,12px);margin-top:10px;max-width:1180px}
+.sol-candidate{min-width:0;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:12px}
+.sol-candidate-head{display:flex;align-items:center;gap:10px}
+.sol-candidate-head .two{display:grid;gap:3px;flex:1;min-width:0}.sol-candidate-head .two span{color:var(--muted);font-size:.78rem}
+.sol-candidate-head .pill{flex-shrink:0}
+.sol-candidate p{margin-top:9px;line-height:1.4}
+.stock-mini{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.stock-mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.stock-mini canvas{display:block;width:100%;height:96px;margin:6px 0 4px}
+.stock-mini-head b{font-size:1.14rem;font-variant-numeric:tabular-nums}
+.stock-live{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.stock-live[data-live="true"]::before{content:"";width:6px;height:6px;border-radius:50%;background:#57e2b6}
+.stock-levels{display:flex;flex-wrap:wrap;gap:6px}
+.stock-level{padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.055);font-variant-numeric:tabular-nums}
+.stock-level b{color:#bbadff}
+.stock-level[data-ok="true"] b{color:#57e2b6}
+.stock-reason{margin-top:6px;font-size:.76rem}
+.stock-reason summary{cursor:pointer;color:var(--muted)}
+.stock-reason .stock-levels{margin-top:8px}
+.stock-main-level{display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:var(--muted);font-variant-numeric:tabular-nums}
+.stock-main-level b{color:#bbadff}
+.stock-main-level[data-ok="true"] b{color:#57e2b6}
+.stock-mini small{font-size:.73rem}
+.stock-checks{display:grid;gap:6px;margin-top:8px}
+.stock-check{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.stock-check .pill{font-size:.72rem;text-align:left;white-space:normal}
+.order-preview .stock-mini{flex:1 1 210px;max-width:365px;margin:0;border:0;padding:0}
+.company-logo{position:relative;overflow:hidden}
+.company-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;background:#f4f6fb}
+.company-logo img[hidden]{display:none}
+/* Rynek */
+.risk-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.risk-strip .metric{padding:9px 12px;border-radius:14px;background:var(--sub);font-size:12.5px;color:var(--dim);min-width:0}
+.risk-strip .metric strong{display:block;font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3}
+.risk-strip .metric small{display:none}
+.risk-strip .metric.older-reading small{display:block;margin-top:3px;color:var(--yellow);white-space:nowrap}
+.risk-strip .metric a{color:var(--dim)}
+.meter{height:4px;border-radius:999px;background:linear-gradient(90deg,#ff6474,#8f7cf0 50%,#2fd492);position:relative;margin:10px 4px 2px}
+.meter i{width:10px;height:10px;background:#fff;border-radius:50%;position:absolute;top:-3px;transform:translateX(-50%)}
+/* Postęp: paski */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-top{display:flex;justify-content:space-between;font-size:13.5px}
+.bar-top b{font-weight:600;font-variant-numeric:tabular-nums}
+.track{height:6px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--accent);min-width:2px}
+.track i.full{background:var(--mint)}
+/* Okazje */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c4c6d4;font-size:14px;padding:20px 0}
+.empty::before{content:"";width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 5px,var(--accent-soft) 6px)}
+
+/* ===== Pozostałe zakładki ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(123,92,255,.22),rgba(255,255,255,.05) 60%);border-radius:var(--r);padding:24px}
+.hero h1{font-size:15px;color:#d9d6ee;font-weight:500}
+.balance{font-size:44px;line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.balance small{font-size:20px;letter-spacing:0;color:#d4d4de;font-weight:600;margin-left:8px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.date{color:var(--dim);font-size:13px;margin:0}
+.return-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--tile);padding:4px 11px;font-size:14px;font-weight:500;color:#e4def9}
+.metrics{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.metric{padding:11px 14px;border-radius:14px;background:var(--sub);color:#cfd0dc;font-size:13.5px;min-width:0}
+.metric strong{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.35}
+.counters{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#c3c4d2;margin:10px 0 6px;min-height:19px}
+.key{white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+canvas{display:block;width:100%;height:170px}
+.market canvas{height:220px}
+.controls{margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.segmented{display:flex;gap:6px;max-width:100%;padding:2px}
+.segmented button{flex:0 0 auto;background:var(--tile);border:0;border-radius:999px;color:#d9dae3;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent}
+.segmented button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--accent);background:rgba(123,92,255,.14)}
+.segmented button:hover[aria-pressed="false"]{background:rgba(255,255,255,.13)}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,#b3b5c4 50%) right 15px center / 5px 5px no-repeat,linear-gradient(135deg,#b3b5c4 50%,transparent 50%) right 10px center / 5px 5px no-repeat,var(--tile);color:var(--ink);border:0;border-radius:999px;padding:7px 30px 7px 14px;font-size:13px;max-width:100%;min-height:34px}
+select option{background:#1a1c26}
+select:disabled{opacity:.5}
+.scroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:10px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-size:12.5px;font-weight:500}
+td{font-size:14px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:first-child a{font-weight:560;color:var(--accent-ink)}
+caption{text-align:left;padding-bottom:4px}
+details{border-top:1px solid var(--line);padding:0 0 6px}
+details:first-child{border-top:0}
+summary{cursor:pointer;font-weight:500;padding:10px 0;line-height:1.5}
+summary::marker{color:var(--accent)}
+ul{padding-left:20px}
+li+li{margin-top:8px}
+.news-list{list-style:none;padding:0;margin:0}
+.news-list li{margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.news-list li:first-child{border:0;padding-top:2px}
+.news-list a{display:block;font-weight:500;font-size:14px;padding-block:3px}
+.news-list small{color:var(--dim)}
+.tag{color:var(--accent-ink);font-weight:500}
+.research-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px 14px;flex-wrap:wrap;margin-bottom:12px}
+.research-stack{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+.research-sub{background:var(--sub);border-radius:16px;padding:14px 16px;min-width:0}
+.research-sub h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.research-sub p{margin:5px 0 8px}
+.research-source{font-size:13px;color:var(--accent-ink)}
+.signal-check{color:#dcd5fb;line-height:1.45;font-size:13.5px;margin:10px 0}
+.status-label{font-size:12px;font-weight:500;color:var(--yellow)}
+.date-inline{color:var(--dim);font-size:12.5px;margin-right:5px}
+.line-list{list-style:none;margin:0;padding-left:0}
+.line-list li{font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin:8px 0 0}
+.line-list li:first-child{border:0;padding-top:0}
+.research-table td,.research-table th{padding-block:6px}
+.trial-details{margin-top:14px}
+.trial-details p{font-size:13.5px;line-height:1.45}
+.trial-pill{display:inline-block;color:#e6e0ff;font-size:12px;background:var(--accent-soft);border-radius:999px;padding:2px 9px;margin-right:6px}
+.trial-record{border:0;padding:0;margin:0}
+.trial-record+.trial-record{margin-top:2px}
+.trial-record summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 6px;border-radius:14px;font-size:14px;color:var(--ink)}
+.trial-record summary::-webkit-details-marker{display:none}
+.trial-record summary:hover{background:rgba(255,255,255,.04)}
+.trial-record summary::before{content:"";flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 4px,var(--accent-soft) 5px)}
+.trial-record summary::after{content:"›";margin-left:auto;padding-left:8px;color:var(--dim);font-size:20px;line-height:1;transition:transform .15s}
+.trial-record[open] summary::after{transform:rotate(90deg)}
+.trial-record>:not(summary){margin-left:52px}
+.trial-record p{font-size:13.5px;line-height:1.45}
+footer{font-size:14px;color:var(--dim)}
+footer details{border:0}
+@media(max-width:1000px){.ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"status status" "live live" "trials market" "trials studies" "trials progress";min-height:0}.ov-status{flex-wrap:wrap}.facts{margin-left:0;flex-wrap:wrap}}
+@media(max-width:720px){:root{--side:0px;--gut:16px}.side{position:static;width:auto;flex-direction:row;padding:8px}.tabs{flex-direction:row;overflow-x:auto}.tabs button{min-width:72px}.brand,.side-foot{display:none}.ov,.grid,.grid.equal,.research-stack{grid-template-columns:minmax(0,1fr)}.ov{grid-template-areas:"status" "live" "trials" "market" "studies" "progress"}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Szerokie monitory */
+@media (min-width:1600px) {
+    :root {
+        --shell-margin:max(0px,calc((100% - 2880px)/2));
+        --side:clamp(88px,4vw,104px);
+        --gut:clamp(26px,1.28vw,36px);
+        --gap:clamp(14px,.68vw,20px);
+        --wide-font:clamp(15px,.63vw,16.75px);
+        --wide-meta:calc(var(--wide-font) * .83);
+        --r:22px;
+    }
+    body {font-size:var(--wide-font)}
+    main {max-width:none;margin-inline:calc(var(--shell-margin) + var(--side)) var(--shell-margin);padding-block:var(--gut) 40px}
+    .side {inset-inline-start:var(--shell-margin);inset-inline-end:auto;padding-block:var(--gut) 24px}
+    .brand {width:clamp(44px,1.82vw,50px);height:clamp(44px,1.82vw,50px)}
+    .tabs {gap:5px}
+    .tabs button {font-size:calc(var(--wide-font) * .73);padding-block:9px 7px}
+    .tabs button svg {width:clamp(38px,1.68vw,46px);height:clamp(30px,1.27vw,35px)}
+    .side-foot {font-size:clamp(10px,.43vw,12px)}
+    .ov,.grid,.research-stack,.live-stack {gap:var(--gap)}
+    .ov {min-height:0;grid-template-rows:auto auto auto auto}
+    .card {padding:clamp(18px,.78vw,23px) clamp(20px,.88vw,26px)}
+    .card-header {margin-bottom:clamp(12px,.52vw,16px)}
+    .page-title {font-size:clamp(26px,1.07vw,30px)}
+    h2 {font-size:calc(var(--wide-font) * 1.17)}
+    .row {font-size:var(--wide-font);gap:clamp(13px,.55vw,16px);min-height:clamp(56px,2.32vw,64px)}
+    .row .two span,.row .val span,.meta,.metric small,.legend,th,.risk-strip .metric {font-size:var(--wide-meta)}
+    .pill,.more,select,.segmented button,.research-source,.date-inline,.trial-pill {font-size:var(--wide-meta)}
+    .change,.hero-label,.metric,.bar-top,.news-list a,.line-list li,.trial-record summary,.trial-record p,.signal-check {font-size:calc(var(--wide-font) * .92)}
+    td {font-size:calc(var(--wide-font) * .92)}
+    td,th {padding-block:clamp(10px,.43vw,13px)}
+    .mark {width:clamp(38px,1.58vw,44px);height:clamp(38px,1.58vw,44px);font-size:calc(var(--wide-font) * .74)}
+    .ov-status {padding:clamp(16px,.7vw,21px) clamp(24px,1vw,30px)}
+    .facts {gap:clamp(10px,.44vw,13px)}
+    .state-word {font-size:clamp(34px,1.45vw,40px)}
+    .state-reason,.stat span {font-size:var(--wide-meta)}
+    .stat b {font-size:var(--wide-font)}
+    .big,.balance {font-size:clamp(44px,1.88vw,52px)}
+    .big small {font-size:clamp(26px,1.1vw,31px)}
+    .big em,.balance small {font-size:calc(var(--wide-font) * 1.35)}
+    .live-metrics strong,.metric strong,.risk-strip .metric strong {font-size:calc(var(--wide-font) * 1.35)}
+    .live-metrics {gap:12px clamp(24px,1.4vw,38px)}
+    .live-metrics .metric {min-width:clamp(116px,6vw,170px)}
+    .ov-live .live-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+    .live-stack {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .live-stack > .card {margin-top:0}
+    .live-stack > .card:nth-child(-n+2) {grid-column:1 / -1}
+    .table-wrap {overflow-x:auto;max-width:100%}
+    .spark {height:clamp(96px,4.35vw,125px)}
+    canvas {height:clamp(176px,min(8.9vw,23vh),255px)}
+    .market canvas {height:clamp(240px,min(12.6vw,34vh),360px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trial-record summary::after{transition:none}}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Nawigacja">
+<a class="brand" href="#p-przeglad" aria-label="Portfel AI · Przegląd"></a>
+<div class="tabs" role="tablist" aria-label="Sekcje panelu" aria-orientation="vertical">
+<button type="button" role="tab" id="t-przeglad" aria-controls="p-przeglad" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg>Przegląd</button>
+<button type="button" role="tab" id="t-portfel" aria-controls="p-portfel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="12" rx="2"/><path d="M6.5 5V3.5h7V5m-11 6h15m-9 0v2h3v-2"/></svg>Portfel AI</button>
+<button type="button" role="tab" id="t-rynek" aria-controls="p-rynek" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15l5-5 3 3 7-8"/><path d="M13 5h4v4"/></svg>Rynek</button>
+<button type="button" role="tab" id="t-proby" aria-controls="p-proby" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9M10 17V4M16 17v-6"/></svg>Próby</button>
+<button type="button" role="tab" id="t-analiza" aria-controls="p-analiza" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>Analiza</button>
+<button type="button" role="tab" id="t-newsy" aria-controls="p-newsy" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/></svg>Newsy</button>
+<button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg>Opcje, X, HL</button>
+</div>
+<span class="side-foot">Symulacja<br>USD</span>
+</nav>
+<main>
+
+<!-- Przegląd: status, wyniki prób, rynek, postęp, okazje -->
+<section id="p-przeglad" role="tabpanel" aria-labelledby="t-przeglad" tabindex="0">
+<h1 class="page-title" hidden>Przegląd</h1>
+<div class="ov">
+<section class="card ov-status" id="status" data-state="" aria-label="Stan systemu" role="status">
+<div class="state"><span class="state-dot" aria-hidden="true"></span><div><span class="state-word" id="stateWord">—</span><span class="state-reason" id="stateReason" hidden></span></div></div>
+
+</section>
+
+<section class="card ov-live" aria-labelledby="liveOverviewTitle">
+<div class="card-header"><h2 id="liveOverviewTitle">Główny portfel AI</h2><a class="more" href="#p-portfel" data-goto="portfel">Szczegóły</a></div>
+<div class="live-metrics" id="liveOverviewValues"></div><div class="session-steps" id="liveOverviewInfo"></div>
+<div class="overview-orders" id="liveOverviewOrder" hidden></div>
+<div class="sol-outlook" id="liveOutlook" hidden></div>
+
+</section>
+
+<section class="card ov-studies" aria-labelledby="dOverviewTitle">
+<div class="card-header"><div><h2 id="dOverviewTitle">D · Handel w sesji</h2><small class="meta" id="studyDStamp"></small></div><a class="more" href="#proba-d" data-goto="proby">Szczegóły</a></div>
+<div class="study-accounts" id="studyDOverview"></div>
+</section>
+<section class="card ov-trials" id="proby" aria-labelledby="ov-trials-title">
+<div class="card-header"><h2 id="ov-trials-title">Próby A/B/C</h2><a class="more" href="#p-proby" data-goto="proby">Szczegóły</a></div>
+<div id="trialHero"></div>
+<div class="rows" id="trialCards"></div>
+<a class="row study-a-inline" href="#proba-a-filtr" data-goto="proby" id="studyAInline"></a>
+<details id="trialOpening" class="trial-details" hidden><summary>Pozycje od dzisiejszego otwarcia</summary><div id="trialOpeningRows"></div></details>
+</section>
+
+<section class="card ov-market" aria-labelledby="ov-market-title">
+<div class="card-header"><h2 id="ov-market-title">Rynek</h2><small class="meta" id="quoteDate"></small></div>
+<div id="indexStrip" class="rows" aria-label="Indeksy i ETF-y"></div>
+<div class="risk-strip" id="risk" aria-label="Nastroje rynku"></div>
+<div id="fearMeter" class="meter" hidden aria-hidden="true"></div>
+</section>
+
+<section class="card ov-progress" aria-labelledby="ov-progress-title">
+<div class="card-header"><h2 id="ov-progress-title">Postęp</h2><span class="pill" id="verdict">Werdykt: —</span></div>
+<div class="bars" id="trialProgress"></div>
+</section>
+
+</div>
+</section>
+
+<section id="p-portfel" role="tabpanel" aria-labelledby="t-portfel" tabindex="0" hidden>
+<h1 class="page-title">Główny portfel AI</h1>
+<div class="live-stack">
+<section class="card" aria-labelledby="liveBalanceTitle"><div class="card-header"><h2 id="liveBalanceTitle">Portfel papierowy · 5 min</h2><span class="pill" id="liveStatus">—</span></div>
+<div class="live-metrics" id="liveValues"></div><div class="meta live-info" id="liveInfo"></div>
+<p class="status-label" id="liveError" hidden></p>
+<details id="liveSources" class="trial-details" hidden><summary id="liveSourcesLabel"></summary><div id="liveSourcesDetail"></div></details></section>
+<section class="card" aria-labelledby="liveOrdersTitle"><div class="card-header"><h2 id="liveOrdersTitle">Pozycje i zlecenia</h2></div>
+<div id="liveOrders"></div></section>
+<section class="card arena-card" aria-labelledby="arenaTitle"><div class="card-header"><h2 id="arenaTitle">Arena</h2></div>
+<div id="arenaTable" class="arena"></div>
+<div class="arena" role="group" aria-labelledby="retailTrialTitle">
+<h3 id="retailTrialTitle">Próba prognoz MU względem SMH</h3>
+<p class="meta">Szansa, że w pierwszej godzinie sesji stopa zwrotu MU będzie niższa niż stopa zwrotu SMH.</p>
+<div id="retailTrialResult"></div>
+<p id="retailObservation" class="meta" hidden></p>
+</div></section>
+<section class="card" aria-labelledby="liveDecisionsTitle"><div class="card-header"><h2 id="liveDecisionsTitle">Ostatnie decyzje</h2></div>
+<div id="liveDecisions"></div></section>
+<section class="card" aria-labelledby="liveTradesTitle"><div class="card-header"><h2 id="liveTradesTitle">Rozliczone transakcje</h2></div>
+<div id="liveTrades"></div></section>
+<section class="card" aria-labelledby="liveTrialsTitle"><div class="card-header"><h2 id="liveTrialsTitle">Hipotezy Sola</h2><span class="pill" id="livePolicyVersion"></span></div>
+<div id="liveTrials"></div></section>
+</div>
+</section>
+
+<!-- Rynek: wykresy i tabela notowań -->
+<section id="p-rynek" role="tabpanel" aria-labelledby="t-rynek" tabindex="0" hidden>
+<h1 class="page-title">Rynek</h1>
+<div class="grid" id="rynek">
+<section class="card market" aria-labelledby="market-title">
+<div class="card-header"><div><h2 id="market-title">Indeksy i akcje</h2></div>
+<select id="symbol" aria-label="Instrument"><option value="market">Porównaj indeksy</option></select></div>
+<div class="controls"><div class="segmented" id="period" role="group" aria-label="Okres wykresu">
+<button type="button" data-sessions="21" aria-pressed="false">1 mies.</button>
+<button type="button" data-sessions="63" aria-pressed="true">3 mies.</button>
+<button type="button" data-sessions="126" aria-pressed="false">6 mies.</button>
+<button type="button" data-sessions="250" aria-pressed="false">1 rok</button></div></div>
+<div class="legend" id="marketLegend"></div>
+<canvas id="market" role="img" aria-label="Wykres porównawczy ETF-ów lub kurs wybranej akcji"></canvas>
+</section>
+<section class="card" aria-labelledby="risk-title">
+<div class="card-header"><h2 id="risk-title">Nastroje rynku</h2><select id="riskSeries" aria-label="Wykres nastrojów"><option value="vol">Zmienność</option><option value="fear">Fear &amp; Greed</option></select></div>
+<div class="legend" id="riskLegend"></div>
+<canvas id="riskChart" role="img" aria-label="Wykres zmienności lub sentymentu"></canvas>
+<p id="breadth" class="meta"></p>
+</section>
+</div>
+
+<section class="card">
+<div class="card-header"><div><h2>Obserwowane instrumenty</h2><small class="meta" id="intraday"></small></div></div>
+<div class="scroll"><table><thead><tr><th>Instrument</th><th>Sesja</th><th>Kurs</th><th>1 sesja</th><th>20 sesji</th><th>RSI 14</th><th>SMA 50</th><th>SMA 200</th><th>Wolumen / 20</th><th>Zmienność 20*</th></tr></thead><tbody id="quotes"></tbody></table></div>
+<p class="meta">* Zmienność 20 dziennych zwrotów, przeliczona na rok. Zamknięcia według dat sesji lokalnych.</p>
+</section>
+</section>
+
+<!-- Próby: szczegóły -->
+<section id="p-proby" role="tabpanel" aria-labelledby="t-proby" tabindex="0" hidden>
+<h1 class="page-title">Próby</h1>
+<section class="card" id="proba-a-filtr" aria-labelledby="studyATitle">
+<div class="card-header"><h2 id="studyATitle">A2 · Z filtrem otwarcia</h2></div>
+<div id="studyAMetrics"></div><div id="studyAChecks"></div>
+</section>
+<section class="card" id="proba-d" aria-labelledby="studyDTitle">
+<div class="card-header"><h2 id="studyDTitle">D · Próba śródsesyjna</h2><small class="meta" id="studyAsOf"></small></div>
+<p class="meta">D sprawdza 10 spółek. Wycena i stop na żywo. Sygnały z zamkniętych świec 5 min.</p><div class="metrics counters" id="studyDMetrics"></div><div id="studyPositions"></div>
+<details class="trial-details"><summary>Oceny newsów w D</summary><div id="studyNews"></div></details>
+</section>
+<section class="card" aria-labelledby="trials-detail-title">
+<div class="card-header"><div><h2 id="trials-detail-title">Trzy próby papierowe</h2><small class="meta" id="trialStart"></small></div></div>
+<div id="trialCurrent" class="metrics counters"></div>
+<div id="trialCurrentPositions" hidden></div>
+<p class="meta" id="trialExcess"></p>
+<div class="legend" id="trialLegend"></div><canvas id="trialChart" role="img" aria-label="Porównanie trzech prób koszyka AI i SMH" hidden></canvas>
+<p class="meta" id="trialStatus"></p>
+<details class="trial-details"><summary>Stan danych i zapisów</summary>
+<div class="facts">
+<div class="stat"><b id="fRefresh">—</b><span>Migawka dzienna</span></div>
+<div class="stat"><b id="fSources">—</b><span>Notowania</span></div>
+<div class="stat"><b id="fChain">—</b><span>Łańcuch zapisów</span></div>
+<div class="stat"><b id="fNext">—</b><span>Następny krok A/B/C</span></div>
+</div>
+</details>
+</section>
+<details class="trial-details" id="trialArchive"><summary>Archiwum A/B/C i prognozy</summary>
+<section class="card" aria-labelledby="counters-title">
+<div class="card-header"><h2 id="counters-title">Liczniki</h2></div>
+<div class="metrics counters" id="trialCounters"></div>
+<div class="scroll trial-details"><table class="research-table">
+<caption class="meta">Postęp według spółki</caption>
+<thead><tr><th>Spółka</th><th>Sygnały</th><th>W toku</th><th>Rozliczone</th><th>B przyjęte</th><th>B odrzucone</th><th>Bez oceny B</th></tr></thead>
+<tbody id="trialBySymbol"></tbody></table></div>
+</section>
+<section class="card" id="okazje" aria-labelledby="all-opps-title">
+<div class="card-header"><h2 id="all-opps-title">Wszystkie okazje A/B/C</h2>
+<select id="trialSymbol" aria-label="Filtruj okazje według spółki"><option value="">Wszystkie spółki</option></select></div>
+<div id="trialAll"></div>
+</section>
+<section class="card" aria-labelledby="forecast-title">
+<div class="card-header"><h2 id="forecast-title">Prognozy przed wynikami</h2></div>
+<div id="trialForecasts"></div>
+</section>
+</details>
+<details id="stopStudy" class="card trial-details" hidden><summary>Test historyczny stopa 2 × ATR</summary><div id="stopStudyDetail"></div></details>
+</section>
+
+<!-- Analiza -->
+<section id="p-analiza" role="tabpanel" aria-labelledby="t-analiza" tabindex="0" hidden>
+<h1 class="page-title">Analiza</h1>
+<section class="card" id="analiza">
+<div class="research-top"><div><h2>Analiza i katalizatory</h2><p id="researchDate" class="meta"></p></div><select id="researchSymbol" aria-label="Spółka do analizy" hidden></select></div>
+<div id="researchBody"></div>
+</section>
+</section>
+
+<section id="p-newsy" role="tabpanel" aria-labelledby="t-newsy" tabindex="0" hidden>
+<h1 class="page-title">Newsy</h1>
+<section class="card" id="aktualnosci"><div class="card-header"><div><h2>Newsy spółek</h2><small id="newsReadAt" class="meta"></small></div>
+<select id="newsSymbol" aria-label="Filtruj wiadomości według spółki"><option value="">Wszystkie spółki</option></select></div><div id="headlines"></div></section>
+</section>
+
+<!-- Opcje, X, Hyperliquid -->
+<section id="p-obserwowane" role="tabpanel" aria-labelledby="t-obserwowane" tabindex="0" hidden>
+<h1 class="page-title">Opcje, X, HL</h1>
+<section class="card" id="opcje" aria-labelledby="optionTitle">
+<div class="card-header"><div><h2 id="optionTitle">Alerty opcyjne i komentarze</h2><small class="meta" id="optionReadAt">Źródło X · wykonania wymagają potwierdzenia giełdowego</small></div>
+<select id="optionSymbol" aria-label="Filtruj alerty opcyjne według spółki"><option value="">Wszystkie spółki</option></select></div>
+<div id="optionFlow"></div>
+</section>
+
+<div class="grid equal">
+<section class="card" id="x-feed">
+<div class="card-header"><div><h2>Obserwowane na X</h2><small class="meta" id="xReadAt"></small></div></div>
+<div id="xPosts"></div>
+</section>
+<section class="card" id="hyperliquid-feed">
+<div class="card-header"><div><h2>Hyperliquid</h2><small class="meta" id="hlReadAt"></small></div></div>
+<div id="hlAccounts"></div>
+</section>
+</div>
+</section>
+</main>
+
+<script type="application/json" id="data"><!-- DANE --></script>
+<script src="kurs-tick-codec.js"></script><script src="panel-kursy-live.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const d = JSON.parse($('data').textContent)
+if(d.solPaused){
+    document.documentElement.dataset.solPaused=''
+    $('t-portfel').hidden=true
+    $('ov-trials-title').textContent='Próby A i C'
+    $('trials-detail-title').textContent='A i C · Bieżące pozycje'
+}
+const quotes = d.market ?? {}
+const colors = ['#b7a6ff','#75b2fc','#57e2b6','#f5bd78','#ef91cf']
+// Kolory i krótkie nazwy prób (te same na Przeglądzie i w zakładce Próby).
+const variantStyle = {
+    rule: {label:'A · Reguła', mark:'A', color:'#75b2fc'},
+    research: {label:'B · AI', mark:'B', color:'#9d84ff'},
+    sector: {label:'C · SMH', mark:'C', color:'#f5bd78'},
+}
+const styleOf = (variant,i) => variantStyle[variant.id] ?? {label:variant.name, mark:String(variant.name ?? '?').slice(0,2), color:colors[i % colors.length]}
+let sessions = 63
+const number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2,minimumFractionDigits:2})
+const integer = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:0})
+const localTime = new Intl.DateTimeFormat('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
+const time = input => localTime.format(new Date(input))
+const localClock = new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'})
+const fmt = n => Number.isFinite(n) ? number.format(n) : '—'
+const pct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + fmt(n*100) + '%' : '—'
+const arrow = n => Number.isFinite(n) ? (n > 0 ? '▲ ' : n < 0 ? '▼ ' : '') + fmt(Math.abs(n)*100) + '%' : '—'
+const sign = n => n > 0 ? 'pos' : n < 0 ? 'neg' : ''
+const safe = s => String(s ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const link = (url,label) => '<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(label)+'</a>'
+const metric = (name,value,detail,older=false) => '<div class="metric'+(older?' older-reading':'')+'">'+name+'<strong>'+value+'</strong><small>'+(detail ?? '')+'</small></div>'
+const list = items => items.length ? '<ul>'+items.map(item => '<li>'+item+'</li>').join('')+'</ul>' : ''
+const td = (value, signal='') => '<td class="'+signal+'">'+value+'</td>'
+const plural = (n, one, few, many) => n === 1 ? one : (n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14)) ? few : many
+const shortDate = day => day ? day.slice(8,10)+'.'+day.slice(5,7) : '—'
+const bigNumber = n => {
+    if (!Number.isFinite(n)) return '<span class="big">—</span>'
+    const text = fmt(n), cut = text.lastIndexOf(',')
+    return '<span class="big">'+text.slice(0,cut)+'<small>'+text.slice(cut)+'</small><em>USD</em></span>'
+}
+
+const stockLogoNames = {"NVDA":"NVIDIA","MU":"Micron","SNDK":"SanDisk","NBIS":"Nebius","AMD":"AMD","AVGO":"Broadcom","MRVL":"Marvell","INTC":"Intel","META":"Meta","MSFT":"Microsoft","GOOGL":"Alphabet","GEV":"GE Vernova","VRT":"Vertiv","005930.KS":"Samsung Electronics","000660.KS":"SK hynix"}
+function stockLogo(symbol) {
+    const name=Object.hasOwn(stockLogoNames,symbol)?stockLogoNames[symbol]:null
+    const logo=name?'<img src="logo-spolek/'+encodeURIComponent(symbol)+'.png" alt="" aria-hidden="true" width="38" height="38" onerror="this.hidden=true">':''
+    return '<span class="mark soft company-logo" aria-hidden="true">'+safe(symbol.slice(0,4))+logo+'</span>'
+}
+function stockMini(symbol, level, reason, expanded=false) {
+    const quote=window.paperSessionQuotes?.quotes?.[symbol]
+    if (!Number.isFinite(quote?.price)) return ''
+    const target=Number.isFinite(level?.price)
+    return '<div class="stock-mini" data-stock="'+safe(symbol)+'" data-level="'+(target?level.price:'')+
+'" data-kind="'+safe(level?.kind??'')+
+        '" data-side="'+safe(level?.side??'')+'"><div class="stock-mini-head"><b data-price></b>'+
+        '<small class="meta stock-live" data-stamp></small></div><canvas role="img" aria-label="Kurs '+safe(symbol)+
+        ' i poziom obserwowany przez Sola"></canvas>'+
+        (target?'<small class="stock-main-level" data-distance></small>':'')+
+        (reason?'<details class="stock-reason" data-reason="'+safe(symbol)+'"'+(expanded?' open':'')+
+            '><summary>Szczegóły</summary><p class="meta">'+safe(reason)+'</p><div class="stock-levels">'+
+            (target?'<small class="stock-level" data-confirmation></small>':'')+
+            (Number.isFinite(level?.follow)?'<small class="stock-level"><b>Powrót ponad '+fmt(level.follow)+'</b></small>':'')+
+            (level?.volume?'<small class="stock-level">Wolumen · do oceny</small>':'')+'</div></details>':'')+'</div>'
+}
+function observedLevel(item, check) {
+    const number=value=>value?Number(value.replace(',','.')):null
+    const clause=check?.split(/,\s*czy\s+|\s+(?:oraz|i)\s+czy\s+|\.\s+/i)
+        .map(text=>text.trim()).find(text=>text.startsWith(item.symbol+' '))?.slice(item.symbol.length+1)
+    const support=clause?.match(/^(?:obroni\S*|utrzyma\S*)\s+([\d,.]+)\s*USD/i)?.[1] ??
+        item.reason?.match(/czekam na obronę\s+([\d,.]+)\s*USD/i)?.[1]
+    const breakout=clause?.match(/^(?:wybi\S*|utrzyma wybicie)\s+(?:ponad|powyżej)\s+([\d,.]+)\s*USD/i)?.[1]
+    const reclaim=clause?.match(/^odzyska\S*\s+([\d,.]+)\s*USD/i)?.[1]
+    const follow=clause?.match(/wraca\s+(?:ponad|powyżej)\s+([\d,.]+)\s*USD/i)?.[1]
+    if(support)return {price:number(support),kind:'support',follow:number(follow)}
+    if(breakout||reclaim)return {price:number(breakout??reclaim),kind:'above',label:reclaim?'Odzyskanie':'Wybicie',
+        volume:/wolumen/i.test(clause)}
+    return null
+}
+const tickClock = new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'})
+function liveStockQuote(symbol, closed) {
+    const tick=window.paperStockStream?.quote(symbol)
+    return tick && tick.at>=Date.parse(closed?.at) && Date.now()-tick.at<=25_000 ? tick : null
+}
+function drawStockMinis(area) {
+    for(const box of area.querySelectorAll('[data-stock]')){
+        const closed=window.paperSessionQuotes?.quotes?.[box.dataset.stock]
+        if(!Number.isFinite(closed?.price))continue
+        const tick=liveStockQuote(box.dataset.stock,closed)
+        const value=tick?.price??closed.price
+        const areaTime=box.querySelector('[data-stamp]')
+        box.querySelector('[data-price]').textContent=fmt(value)+' USD'
+        areaTime.dataset.live=String(Boolean(tick))
+        areaTime.textContent=tick?tickClock.format(new Date(tick.at)):localClock.format(new Date(closed.at))+' · 5 min'
+        areaTime.title=tick?'Kurs na żywo z Yahoo Finance':'Ostatnia zamknięta świeca 5-minutowa'
+        const target=box.dataset.level?Number(box.dataset.level):null
+        const mark=box.querySelector('[data-distance]')
+        if(mark&&target!==null){
+            const kind=box.dataset.kind
+            const distance=Math.abs(value-target)
+            const ok=kind==='support' ? closed.low<=target&&closed.price>=target : kind==='above' ?
+                closed.price>target : box.dataset.side==='short'?value>=target:value<=target
+            mark.dataset.ok=String(ok)
+            const label=kind==='support'?'Obrona':kind==='above'?'Wybicie':'Limit'
+            const gap=value>=target?'+':'−'
+            mark.innerHTML='<b>'+label+' '+fmt(target)+'</b><span>'+gap+fmt(distance)+' USD</span>'
+            const confirmation=box.querySelector('[data-confirmation]')
+            if(confirmation) confirmation.textContent=ok?'Świeca potwierdziła poziom':'Czeka na potwierdzenie świecą'
+        }
+        const canvas=box.querySelector('canvas'), width=canvas.clientWidth,height=canvas.clientHeight,scale=window.devicePixelRatio||1
+        if(!width||!height)continue
+        const last=Date.parse(closed.at), points=(closed.points??[]).slice(-12)
+        const series=points.map((price,i)=>({price,at:last-(points.length-1-i)*300000}))
+        if(tick) series.push(...tick.history.filter(item=>item.at>last))
+        if(series.length<2)continue
+        canvas.width=width*scale
+        canvas.height=height*scale
+        const ctx=canvas.getContext('2d')
+        ctx.scale(scale,scale)
+        const data=series.map(p=>p.price)
+        if(target!==null)data.push(target)
+        const lo=Math.min(...data),hi=Math.max(...data),span=hi-lo||1
+        const y=n=>8+(height-16)*(1-(n-lo)/span)
+        const left=series[0].at,right=series.at(-1).at
+        const x=t=>5+(width-10)*(t-left)/(right-left||1)
+        ctx.strokeStyle='rgba(255,255,255,.09)'
+        for(const row of [.25,.5,.75]){
+            ctx.beginPath();ctx.moveTo(0,height*row);ctx.lineTo(width,height*row);ctx.stroke()
+        }
+        const color=value>=series[0].price?'#57e2b6':'#ff7890'
+        const gradient=ctx.createLinearGradient(0,0,0,height)
+        gradient.addColorStop(0,color+'40')
+        gradient.addColorStop(1,color+'00')
+        ctx.beginPath()
+        ctx.moveTo(x(left),height)
+        for(const p of series)ctx.lineTo(x(p.at),y(p.price))
+        ctx.lineTo(x(right),height)
+        ctx.closePath()
+        ctx.fillStyle=gradient
+        ctx.fill()
+        if(target!==null){
+            ctx.strokeStyle='#b6a4ff'
+            ctx.setLineDash([4,4])
+            ctx.beginPath();ctx.moveTo(0,y(target));ctx.lineTo(width,y(target));ctx.stroke()
+            ctx.setLineDash([])
+            ctx.fillStyle='#b6a4ff'
+            ctx.beginPath();ctx.arc(4,y(target),3,0,Math.PI*2);ctx.fill()
+        }
+        ctx.beginPath()
+        ctx.strokeStyle=color
+        ctx.lineWidth=1.8
+        series.forEach((p,i)=>i?ctx.lineTo(x(p.at),y(p.price)):ctx.moveTo(x(p.at),y(p.price)))
+        ctx.stroke()
+        ctx.fillStyle=color
+        ctx.beginPath();ctx.arc(x(right),y(value),3.2,0,Math.PI*2);ctx.fill()
+    }
+}
+let tickFrame
+window.addEventListener('paper-stock-tick', () => {
+    if(tickFrame)return
+    tickFrame=requestAnimationFrame(()=>{
+        tickFrame=null
+        drawStockMinis($('liveOutlook'))
+        drawStockMinis($('liveOverviewOrder'))
+        markStudyLive()
+    })
+})
+let solWatchSymbols=[]
+function syncPriceSubscriptions() {
+    const open=Object.values(window.paperTrialsD?.books??{}).flatMap(book=>book.open.map(position=>position.symbol))
+    window.paperStockStream?.watch([...solWatchSymbols,...open])
+}
+function renderOutlook(view, outlook) {
+    const area = $('liveOutlook')
+    const last = view?.decisions?.[0]
+    const at = last?.submittedAt ?? last?.at
+    area.hidden = !at || String(at).slice(0,10)!==view.day
+    if (area.hidden) return
+    const matching = outlook?.at === at ? outlook : null
+    const paragraph = matching?.summary || last.notes?.trim().split(/\n\s*\n/, 1)[0] || ''
+    const short = paragraph.length>300 ? paragraph.slice(0,297).trimEnd()+'…' : paragraph
+    const active = new Set((view.positions??[]).map(position=>position.symbol))
+    const candidates = (matching?.candidates ?? []).filter(item=>!active.has(item.symbol))
+    solWatchSymbols=d.solPaused?[]:['NVDA','MU','SMH',...candidates.map(item=>item.symbol),...(view.positions??[]).map(item=>item.symbol)]
+    syncPriceSubscriptions()
+    const expanded = new Set([...area.querySelectorAll('details[data-reason][open]')].map(item=>item.dataset.reason))
+    const cards = candidates.map(item =>
+        '<article class="sol-candidate"><div class="sol-candidate-head">'+stockLogo(item.symbol)+
+        '<span class="two"><b>'+safe(item.symbol)+'</b></span><span class="pill" title="Rozważana pozycja, bez zlecenia">'+
+        safe(item.side==='short'?'Rozważa short':'Rozważa long')+'</span></div>'+
+        (stockMini(item.symbol,observedLevel(item,matching?.check),item.reason,expanded.has(item.symbol)) ||
+            '<p class="meta">'+safe(item.reason)+'</p>')+'</article>')
+    area.innerHTML = '<h3>'+ (cards.length?'Sol obserwuje':'Ostatnia decyzja Sola')+'</h3>'+
+        (!cards.length&&short?'<p class="meta">'+safe(short)+'</p>':'')+
+        (cards.length?'<div class="sol-candidates">'+cards.join('')+'</div>':'')
+    drawStockMinis(area)
+}
+function renderLive(view) {
+    const v=view??{equity:10000,free:10000,realized:0,markToMarket:0,status:'Oczekuje na start'}
+    const positions=v.positions??[], decisions=v.decisions??[], fills=v.fills??[]
+    const beat=v.heartbeatAt??v.updatedAt
+    const maxSilence=150000, now=Date.now()
+    const active=['Przed sesją','Sol analizuje','Obserwuje','Uwaga'].includes(v.status)
+    const stale=active&&(!(Date.parse(beat)>0)||now-Date.parse(beat)>maxSilence)
+    const overdue=v.status==='Zaplanowany'&&now-Date.parse(v.startAt)>maxSilence ||
+        v.status==='Sesja rozliczona'&&now-Date.parse(v.nextAt)>maxSilence
+    const status=stale?'Brak kontaktu z procesem':overdue?'Brak potwierdzenia startu':v.status??'—'
+    const dollars=n=>Number.isFinite(n)?fmt(n)+' USD':'—'
+    const pairs=(values)=>values.map(([label,value])=>metric(safe(label),safe(value))).join('')
+    $('liveOverviewValues').innerHTML=pairs([
+        ['Kapitał',dollars(v.equity)],['Wynik netto',dollars(v.realized+v.markToMarket)],
+        ['Otwarte / oczekujące',positions.filter(p=>p.status==='open').length+' / '+positions.filter(p=>p.status==='pending').length],
+    ])
+    $('liveValues').innerHTML=pairs([
+        ['Kapitał',dollars(v.equity)],['Wolne środki',dollars(v.free)],['Wynik rozliczony',dollars(v.realized)],
+        ['Wynik otwartych pozycji',dollars(v.markToMarket)],
+    ])
+    const schedule=v.status==='Zaplanowany'&&v.startAt?'Start '+time(v.startAt):
+        v.status==='Sol analizuje' ? null : v.nextAt?'Następna kontrola '+time(v.nextAt):null
+    const describe=(values)=>values.filter(Boolean).map(line=>'<span>'+safe(line)+'</span>').join('')
+    const lastContact=beat&&v.status!=='Zaplanowany'?'Ostatni kontakt '+time(beat):null
+    const lastDecision = decisions[0]?.submittedAt ?? decisions[0]?.at
+    const clockOnly = value => Number.isFinite(Date.parse(value)) ? localClock.format(new Date(value)) : '—'
+    const tiles = [['Stan',status], ['Ostatnia decyzja',clockOnly(lastDecision)]]
+    $('liveOverviewInfo').innerHTML=tiles.map(([label,value])=>
+        '<div class="session-step"><small>'+safe(label)+'</small><b>'+safe(value)+'</b></div>').join('')
+    const overviewOrder=$('liveOverviewOrder')
+    overviewOrder.hidden=!positions.length
+    overviewOrder.innerHTML=positions.map(order=>{
+        const opened=order.status==='open'
+        const direction=order.side==='short'?'Short':'Long'
+        const status=opened?'Otwarty '+direction.toLowerCase():direction+' · oczekuje'
+        const fields=[['Kwota',dollars(order.budget)],
+            [opened?'Cena wejścia':order.entryType==='limit'?'Limit':'Wejście',
+                Number.isFinite(order.entry)?dollars(order.entry):'Po rynku']]
+        if(!opened&&order.expires) fields.push(['Ważne do',clockOnly(order.expires)])
+        const chartLevel=!opened&&order.entryType==='limit'?{price:order.entry,side:order.side}:null
+        return '<div class="order-preview">'+stockLogo(order.symbol)+'<b>'+safe(order.symbol)+'</b>'+
+            '<span class="pill accent">'+safe(status)+'</span>'+
+            fields.map(([label,value])=>'<span class="order-value"><small>'+safe(label)+'</small><b>'+safe(value)+'</b></span>').join('')+
+            stockMini(order.symbol,chartLevel)+'</div>'
+    }).join('')
+    drawStockMinis(overviewOrder)
+    $('liveInfo').innerHTML=describe([v.model,v.researchModel,schedule,
+        lastContact,v.lastBar?'Ostatnia rozliczona świeca '+time(v.lastBar):null])
+    renderOutlook(view,window.paperSessionQuotes?.outlook)
+    $('liveStatus').textContent=status
+    const gaps=(v.dataGaps??[]).map(g=>'Brak świecy '+g.symbols.join(', ')+' · '+time(g.at))
+    const warnings=[stale||overdue?'Wyświetlone kwoty pochodzą z ostatniego zapisu portfela.':null,v.error,...gaps].filter(Boolean)
+    $('liveError').hidden=!warnings.length
+    $('liveError').textContent=warnings.join(' · ')
+    const sources=Object.entries(v.sourceHealth??{})
+    const labels={news:'Newsy spółek',macro:'Rynek i makro',sec:'Komunikaty SEC',funding:'Funding',history:'Notowania dzienne',
+        quotes:'Świece 5 min',earnings:'Kalendarz wyników',report:'Raport spółek',x:'X',options:'Alerty opcyjne',polymarket:'Polymarket',substack:'Substack',hyperliquid:'Hyperliquid'}
+    const problems=sources.filter(([,h])=>h.status!=='ok').length
+    $('liveSources').hidden=!sources.length
+    $('liveSourcesLabel').textContent='Źródła danych'+(problems?' · problemy z odczytem ('+problems+')':'')
+    $('liveSourcesDetail').innerHTML=sources.map(([id,h])=>'<p>'+safe(labels[id]??id)+' · '+safe(({ok:'odczyt udany',partial:'część danych',unavailable:'brak odczytu'})[h.status]??h.status)+
+        ' · ostatni pełny odczyt '+safe(h.lastSuccessAt?time(h.lastSuccessAt):'—')+(h.dataAt?' · dane z '+safe(time(h.dataAt)):'')+
+        (h.missing?.length?' · '+safe(h.missing.join(', ')):'')+'</p>').join('')
+    const table=(heads,rows)=>'<div class="table-wrap"><table class="live-orders"><thead><tr>'+
+        heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+
+        rows.map(row=>'<tr>'+row.map(x=>td(safe(x))).join('')+'</tr>').join('')+'</tbody></table></div>'
+    const pending=v.pendingDecision?.actions?.length?'<p class="meta">Zmiana zleceń od '+safe(time(v.pendingDecision.at))+'</p>':''
+    $('liveOrders').innerHTML=pending+(positions.length?table(['Spółka','Kierunek','Stan','Kwota','Wejście','Stop','Cel','Horyzont'],
+        positions.map(o=>[o.symbol,o.side.toUpperCase(),o.status==='open'?'Otwarta':'Oczekuje',dollars(o.budget),
+            Number.isFinite(o.entry)?fmt(o.entry):o.entryType,fmt(o.stop),fmt(o.target),o.hold??'—'])):
+        '<p class="meta">Portfel w gotówce.</p>')
+    const modes={watch:'Obserwacja',trade:'Decyzja o zleceniach',done:'Koniec aktywnego handlu'}
+    $('liveDecisions').innerHTML=decisions.length?decisions.map(row=>'<div class="live-note"><b>'+
+        safe(time(row.submittedAt??row.at)+' · '+(modes[row.mode]??row.mode))+'</b>'+
+        '<p>'+safe(row.notes)+'</p>'+
+        (row.researchCount?'<p class="meta">Research Luna max · '+row.researchCount+'</p>':'')+'</div>').join(''):
+        '<p class="meta">Czeka na pierwszą decyzję.</p>'
+    $('liveTrades').innerHTML=fills.length?table(['Spółka','Kierunek','Wyjście','Powód','Wynik netto'],
+        fills.map(o=>[o.symbol,o.side.toUpperCase(),time(o.exitAt),o.reason,dollars(o.pnl)])):
+        '<p class="meta">Brak zamkniętych transakcji.</p>'
+    const experiments=v.experiments??{version:1,sampleSize:30,trials:[]}
+    const statuses={testing:'W próbie',promoted:'Wdrożona',rejected:'Odrzucona',superseded:'Zmieniono kontrolę'}
+    $('livePolicyVersion').textContent='Polityka '+experiments.version
+    $('liveTrials').innerHTML=experiments.trials.length?table(['Hipoteza','Stan','Pary','Kontrola netto','Wariant netto','Obsunięcie wariantu¹'],
+        experiments.trials.map(h=>[[h.id,h.scope?.symbol,h.change].filter(Boolean).join(' · '),statuses[h.status]??h.status,
+            h.pairs+'/'+(h.sampleSize??experiments.sampleSize),dollars(h.result?.basePnlUsd),dollars(h.result?.variantPnlUsd),
+            h.result?.pathComplete?fmt(h.result.variantDrawdownBps/100)+'%':'—']))+'<p class="meta">¹ Na zamknięciach świec 5 min, w procentach kwoty pozycji.</p>':
+        '<p class="meta">Czeka na pierwszą hipotezę do sprawdzenia.</p>'
+}
+let latestLive=d.livePortfolio
+renderLive(latestLive)
+function renderArena() {
+    const a = d.arena
+    const num = (n, suffix) => Number.isFinite(n) ? (n > 0 ? '+' : '') + fmt(n) + suffix : '—'
+    const cell = (n, suffix) => td(num(n, suffix), sign(n))
+    const dd = n => td(Number.isFinite(n) ? fmt(n) + '%' : '—')
+    const html = !a ? '<p class="meta">—</p>' : '<div class="table-wrap"><table class="live-orders arena-table"><thead><tr>' +
+        ['Wersja','Status','Sesje','Wynik','Obsunięcie','Wobec SMH','Placebo','Różnica'].map(x => '<th>'+x+'</th>').join('') + '</tr></thead><tbody>' +
+        '<tr>' + td(safe(a.main.id)) + td('główna') + td('—') + cell(a.main.returnPct,'%') + dd(a.main.drawdownPp) + cell(a.main.vsSmhPp,' pp') +
+            td(Number.isFinite(a.main.placebo) ? fmt(a.main.placebo) : '—') + td('—') + '</tr>' +
+        a.rows.map(r => '<tr>' + td(safe(r.id)) + td(safe(r.label)+(r.coverage&&!r.coverage.ready?'<small> Czeka na dane · SMH '+safe(r.coverage.benchmarkSessions)+'/'+safe(r.coverage.requiredBenchmarkSessions)+' · placebo '+safe(r.coverage.challengerPlaceboTrades)+'/'+safe(r.coverage.challengerTrades)+'</small>':'')) + td(Number.isFinite(r.sessions) ? r.sessions+'/'+r.target : '—') +
+            cell(r.returnPct,'%') + dd(r.drawdownPp) + cell(r.vsSmhPp,' pp') + td(Number.isFinite(r.placebo) ? fmt(r.placebo) : '—') + cell(r.diffPp,' pp') + '</tr>').join('') +
+        '</tbody></table></div><p class="meta arena-count">Zaliczone ' + a.counter.passed + ' z ' + a.counter.total + '</p>'
+    $('arenaTable').innerHTML = html
+}
+renderArena()
+
+const brierNumber = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:4,minimumFractionDigits:4})
+const retailArmLabels = {control:'Model bazowy',data:'Rzeczywiste dane detalu',simulation:'Dane i symulacja reakcji grup'}
+const retailArmStates = {ok:'Zapisana',pending:'Oczekuje',interrupted:'Przerwana',late:'Po terminie',timeout:'Przekroczony czas',
+    'invalid-response':'Niepoprawna odpowiedź','tool-use':'Użyto narzędzi','model-error':'Błąd modelu','not-planned':'Poza próbą'}
+const retailReasonLabels = {'mu-not-weaker':'MU bez wymaganej słabości wobec SMH','fidelity-below-threshold':'Odczyt detalu poniżej progu',
+    'missing-fidelity-orders':'Brak zleceń detalicznych','fidelity-time':'Brak terminowego odczytu detalu',
+    'missing-daily-prices':'Brak cen dziennych','daily-split':'Split w cenach dziennych','daily-price-basis':'Nieporównywalne ceny dzienne',
+    'missed-preopen':'Brak przygotowania przed otwarciem'}
+const retailCount = value => Number.isFinite(value) ? integer.format(value) : '—'
+let latestRetailTrial = d.retailTrial
+let latestRetailObservation = d.retailObservation
+let latestRetailAt = Date.parse(d.retailReadAt) || -Infinity
+
+function renderRetailTrial() {
+    const trial = latestRetailTrial, observation = latestRetailObservation
+    let html = '<p class="meta">Czeka na zapis próby prognoz.</p>'
+    if (trial?.sessions > 0) {
+        const rows = Object.entries(retailArmLabels).map(([arm,label]) => {
+            const score = trial.brier?.[arm]
+            const brier = trial.commonCases > 0 && Number.isFinite(score) ? brierNumber.format(score) : '—'
+            const status = retailArmStates[trial.latest?.arms?.[arm]?.status] ?? '—'
+            const waiting = trial.armStates?.[arm] ? trial.armStates[arm].pending ?? 0 : null
+            return '<tr><th scope="row">'+safe(label)+'</th>'+td(brier)+td(retailCount(trial.missingArms?.[arm]))+
+                td(retailCount(waiting))+td(safe(status))+'</tr>'
+        })
+        const latest = trial.latest
+        const reason = retailReasonLabels[latest?.qualification?.reason]
+        html = '<p class="meta">Porównywalne rozliczone prognozy '+retailCount(trial.commonCases)+
+            ' · Im niższy wynik Brier, tym lepiej.</p><div class="table-wrap"><table class="live-orders arena-table"><thead><tr>'+
+            ['Warunek','Brier','Brak prognozy¹','Oczekujące¹','Ostatni stan'].map(label => '<th scope="col">'+label+'</th>').join('')+
+            '</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+            '<p class="meta">¹ Wśród zakwalifikowanych sesji. Sesje zakwalifikowane '+retailCount(trial.eligible)+'/'+retailCount(trial.sessions)+
+            ' · Poza warunkiem '+retailCount(trial.notEligible)+' · Nieustalony warunek '+retailCount(trial.unknown)+
+            ' · Pominięte przed otwarciem '+retailCount(trial.skippedPreopen)+'</p>'+
+            '<p class="meta">Oczekują na rozliczenie '+retailCount(trial.pendingOutcome)+' · Brak wyniku '+retailCount(trial.missingOutcome)+
+            (latest?.day?' · Ostatnia sesja '+safe(latest.day)+(reason?' · '+safe(reason):''):'')+'</p>'
+    }
+    $('retailTrialResult').innerHTML = html
+    const observationLine = $('retailObservation')
+    const hasObservation = Number.isFinite(observation?.buyPct) && observation.asOf != null && Number.isFinite(+new Date(observation.asOf))
+    observationLine.hidden = !hasObservation
+    observationLine.title = hasObservation ? observation.coverage ?? '' : ''
+    observationLine.textContent = hasObservation ? 'Zlecenia MU w Fidelity · '+fmt(observation.buyPct)+'% kupna · '+time(observation.asOf)+
+        (observation.status==='stale'?' · starszy odczyt':'') : ''
+}
+renderRetailTrial()
+
+function pollPortfolio() {
+    renderLive(latestLive)
+    const script=document.createElement('script')
+    script.src='portfel-5m-panel.js?v='+Date.now()
+    script.onload=()=>{
+        const next=window.paperIntradaySnapshot
+        const heartbeatAt=Date.parse(next?.heartbeatAt??next?.updatedAt)
+        if(next&&(!latestLive||heartbeatAt>=Date.parse(latestLive.heartbeatAt??latestLive.updatedAt))) latestLive=next
+        if(next&&heartbeatAt>latestRetailAt&&Object.hasOwn(next,'retailTrial')) {
+            latestRetailAt=heartbeatAt
+            latestRetailTrial=next.retailTrial
+            if(Object.hasOwn(next,'retailObservation')) latestRetailObservation=next.retailObservation
+            renderRetailTrial()
+        }
+        renderLive(latestLive)
+        script.remove()
+    }
+    script.onerror=()=>script.remove()
+    document.head.append(script)
+}
+pollPortfolio()
+setInterval(pollPortfolio,15000)
+setInterval(()=>{
+    const script=document.createElement('script')
+    script.src='panel-wersja.js?v='+Date.now()
+    script.onload=()=>{
+        script.remove()
+        if(window.paperPanelVersion && window.paperPanelVersion!==d.panelVersion) location.reload()
+    }
+    script.onerror=()=>script.remove()
+    document.head.append(script)
+},30000)
+
+// ===== Kalendarz sesji (Nowy Jork) i czas lokalny =====
+const nyDate = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'})
+const nyTime = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+const plDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'})
+const plClock = new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'})
+const nextDay = day => new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10)
+const isWeekday = day => { const g = new Date(day+'T12:00:00Z').getUTCDay(); return g !== 0 && g !== 6 }
+function nextSession(day) { let next = nextDay(day); while (!isWeekday(next)) next = nextDay(next); return next }
+function regularOpen(day) {
+    const noon = Date.parse(day+'T12:00:00Z')
+    const [hour,minute] = nyTime.format(noon).split(':').map(Number)
+    return noon + (9*60+30-hour*60-minute)*60_000
+}
+const sessionCutoff = now => nyTime.format(now) >= '17:00' ? nyDate.format(now) : nyDate.format(new Date(+now-86_400_000))
+function marketIsFresh(cutoff, now) {
+    if (!cutoff) return false
+    const current = sessionCutoff(now)
+    for (let day = nextDay(cutoff); day <= current; day = nextDay(day)) if (isWeekday(day)) return false
+    return true
+}
+function weekdaysBetween(fromDay, toDay) {
+    let count = 0
+    for (let day = nextDay(fromDay); day <= toDay; day = nextDay(day)) if (isWeekday(day)) count++
+    return count
+}
+function ago(input, now) {
+    const at = new Date(input)
+    if (!Number.isFinite(+at)) return '—'
+    const today = plDate.format(now), day = plDate.format(at)
+    const days = Math.round((Date.parse(today+'T12:00:00Z') - Date.parse(day+'T12:00:00Z'))/86_400_000)
+    if (days <= 0) return 'dziś '+plClock.format(at)
+    if (days === 1) return 'wczoraj '+plClock.format(at)
+    return days+' '+plural(days,'dzień','dni','dni')+' temu'
+}
+function clock(ms, now) {
+    const at = new Date(ms)
+    return plDate.format(at) === plDate.format(now) ? plClock.format(at) : shortDate(plDate.format(at))+' '+plClock.format(at)
+}
+
+// ===== Status systemu =====
+function renderStatus() {
+    const now = new Date()
+    const h = d.health ?? {}
+    const trial = d.trials
+    const rows = trial?.opportunities ?? []
+    const pending = rows.filter(row => row.signal && row.phase === 'oczekuje' && !row.nextOpen)
+    const open = rows.filter(row => row.phase === 'otwarte')
+    const bad = [], warn = []
+    const updated = h.updated ?? d.updated
+    // Nie działa
+    if (!updated || weekdaysBetween(plDate.format(new Date(updated)), plDate.format(now)) > 2) bad.push('Dane nieaktualne')
+    const core = ['SPY','SMH'].filter(s => !quotes[s] || h.sources?.missing?.includes(s))
+    if (core.length) bad.push('Brak '+core.join(', '))
+    if (h.chain?.ok === false) bad.push('Błąd łańcucha zapisów')
+    // Uwaga
+    const tracked = ['SPY','QQQ','SMH', ...(trial?.symbols ?? [])]
+    const missing = h.sources?.missing ?? [...new Set([...(trial?.missingSymbols ?? []), ...Object.keys(d.errors ?? {}).filter(s => tracked.includes(s) && !quotes[s])])]
+    const otherMissing = missing.filter(s => !core.includes(s))
+    if (otherMissing.length) warn.push('Brak danych: '+otherMissing.join(', '))
+    const waiting = h.waitingFor ?? trial?.waitingFor
+    if (waiting) warn.push('Czeka na świece z '+shortDate(waiting))
+    if (trial && trial.hasPrices === false) warn.push('Brak cen do wyceny')
+    if (trial?.gaps) warn.push('Luki w danych: '+trial.gaps)
+    const older = Object.entries(quotes).filter(([,q]) =>
+        (q.currency ?? 'USD') === 'USD' && q.date < (quotes.SPY?.date ?? '')).map(([s]) => s)
+    if (older.length) warn.push('Starsza sesja: '+older.join(', '))
+    // Cboe publikuje VIX z opóźnieniem: jedna sesja różnicy jest normalna, alarm dopiero przy dwóch lub więcej.
+    for (const symbol of ['VIX','VXN']) {
+        const day = d[symbol]?.series.at(-1)?.[0], reference = quotes.SPY?.date ?? d.cutoff ?? ''
+        if (day && reference && weekdaysBetween(day, reference) >= 2) warn.push(symbol+' z '+shortDate(day))
+    }
+    const late = pending.filter(row => !row.assessment && regularOpen(nextSession(row.date)) - +now < 3*3_600_000)
+    if (late.length) {
+        const due = regularOpen(nextSession(late[0].date))
+        warn.push('Bez oceny AI: '+late.map(row => row.symbol).join(', ')+(due <= +now ? ' · po terminie' : ' · termin '+clock(due,now)))
+    }
+    if (h.revisionsAdded > 0) warn.push('Nowe rewizje dostawcy: '+h.revisionsAdded)
+    if (d.cutoff && !marketIsFresh(d.cutoff, now)) warn.push('Odświeżenie sprzed ostatniego zamknięcia')
+    const state = bad.length ? 'bad' : warn.length ? 'warn' : 'ok'
+    $('status').dataset.state = state
+    $('stateWord').textContent = {bad:'Nie działa', warn:'Uwaga', ok:'Działa'}[state]
+    const reason = [...bad, ...warn].join(' · ')
+    $('stateReason').hidden = state === 'ok'
+    $('stateReason').textContent = state === 'ok' ? '' : reason
+    $('stateReason').title = reason
+    // Fakty
+    $('fRefresh').textContent = updated ? ago(updated, now) : '—'
+    $('fRefresh').title = updated ? time(updated) : ''
+    const src = h.sources
+    $('fSources').textContent = src ? src.ok+'/'+src.total+(src.missing?.length ? ' · brak: '+src.missing.join(', ') : '') : '—'
+    $('fChain').textContent = !h.chain ? '—' : h.chain.ok ? 'OK · '+h.chain.entries+' '+plural(h.chain.entries,'wpis','wpisy','wpisów') : 'Błąd'
+    let next = '—'
+    if (trial) {
+        const deadlineMs = pending.length ? regularOpen(nextSession(pending[0].date)) :
+            Date.parse(h.deadline) || (quotes.SPY?.date ? regularOpen(nextSession(quotes.SPY.date)) : NaN)
+        const unassessed = pending.filter(row => !row.assessment).length
+        if (pending.length && unassessed) next = unassessed+' '+plural(unassessed,'okazja','okazje','okazji')+' do oceny do '+clock(deadlineMs, now)
+        else if (pending.length) next = (deadlineMs <= +now ? 'Wejścia po odczycie sesji' : 'Otwarcie · '+clock(deadlineMs, now))
+        else if (open.length) next = open.length+' '+plural(open.length,'pozycja','pozycje','pozycji')+' w toku'
+        else next = 'Brak okazji'
+    } else if (Number.isFinite(h.pendingCount)) next = h.pendingCount ? h.pendingCount+' '+plural(h.pendingCount,'okazja','okazje','okazji')+' do oceny' : 'Brak okazji'
+    $('fNext').textContent = next
+    $('status').title = h.lastAiAssessmentAt ? 'Ostatnia ocena w próbie B · '+time(h.lastAiAssessmentAt) : ''
+}
+renderStatus()
+
+// ===== Rynek (Przegląd) =====
+$('quoteDate').textContent = quotes.SPY ? 'Zamknięcie ' + shortDate(quotes.SPY.date) : '—'
+$('risk').innerHTML = ['VIX','VXN'].map(symbol => {
+    const record = d[symbol], reading = record?.series.at(-1)
+    const day = reading?.[0]
+    const older = Boolean(day && day < (quotes.SPY?.date ?? d.cutoff ?? ''))
+    return metric(record ? link(record.source,symbol) : symbol,fmt(reading?.[1]),older ? shortDate(day) : day,older)
+}).join('') + metric(d.fear ? link(d.fear.source,'F&G') : 'F&G',d.fear ? d.fear.value : '—',
+    d.fear ? safe(d.fear.date+' · '+(d.fear.secondary?'FGScore':'CNN')) : '')
+if (d.fear) {
+    $('fearMeter').hidden = false
+    const marker = document.createElement('i')
+    marker.style.left = Math.max(1, Math.min(99, d.fear.value)) + '%'
+    $('fearMeter').append(marker)
+}
+const indexSymbols = ['SPY','QQQ','SMH']
+const kospiSymbol = '^KS11'
+const indexNames = {SPY:'S&P 500', QQQ:'Nasdaq 100', SMH:'Półprzewodniki', [kospiSymbol]:'Korea Południowa'}
+const indexColors = {SPY:'#75b2fc', QQQ:'#9d84ff', SMH:'#57e2b6', [kospiSymbol]:'#f5bd78'}
+for (const symbol of [...indexSymbols, kospiSymbol]) {
+    const button = document.createElement('button')
+    const q = quotes[symbol]
+    const label = q?.name ?? symbol
+    button.type = 'button'
+    button.className = 'row'
+    button.dataset.symbol = symbol
+    button.innerHTML = '<span class="mark soft" style="--c:'+indexColors[symbol]+'">'+safe(label)+'</span><span class="two"><b>'+safe(label)+'</b><span>'+
+        indexNames[symbol]+(q?.unit ? ' · '+shortDate(q.date) : '')+'</span></span><span class="val"><b>'+
+        (q ? fmt(q.close)+(q.unit ? ' '+safe(q.unit) : '') : '—')+'</b><span class="'+sign(q?.day)+'">'+(q ? arrow(q.day) : 'brak danych')+'</span></span>'
+    button.disabled = !q
+    button.addEventListener('click', () => {
+        $('symbol').value = symbol
+        chartMarket()
+    })
+    $('indexStrip').append(button)
+}
+
+// ===== Rynek (zakładka) =====
+const stockQuotes = (d.trials?.symbols ?? []).map(symbol => quotes[symbol])
+    .filter(q => q?.sma50 && q.date === quotes.SPY?.date)
+const quoteLabel = symbol => quotes[symbol]?.name ? quotes[symbol].name + ' · ' + symbol : symbol
+const priceUnit = symbol => quotes[symbol]?.unit ?? quotes[symbol]?.currency ?? 'USD'
+const fmtClose = (amount, symbol) => priceUnit(symbol) === 'KRW' && Number.isFinite(amount) ? integer.format(amount) : fmt(amount)
+$('breadth').textContent = stockQuotes.length ? stockQuotes.filter(q => q.close > q.sma50).length +
+    ' z ' + stockQuotes.length + ' spółek z prób powyżej SMA 50.' : ''
+$('quotes').innerHTML = Object.entries(quotes).map(([symbol,q]) =>
+    '<tr>'+td(link(q.source,quoteLabel(symbol))+(Number.isFinite(q.relativeKospi20) ?
+        '<br><small class="meta">'+pct(q.relativeKospi20)+' względem KOSPI · 20 sesji</small>' : ''))+
+    '<td data-session-symbol="'+safe(symbol)+'">'+safe(q.date)+'</td>'+td(fmtClose(q.close,symbol)+' '+safe(priceUnit(symbol)))+
+    [q.day,q.month].map(n => td(pct(n),n<0?'neg':'pos')).join('')+
+    [q.rsi,q.sma50,q.sma200].map(n => td(fmt(n))).join('')+td(fmt(q.volumeRatio)+'×')+
+    td(pct(q.volatility20).replace('+',''))+'</tr>').join('')
+const live = indexSymbols.concat('MU', Object.keys(quotes).filter(s => quotes[s].currency === 'KRW')).filter(s => quotes[s]?.intraday).map(s => {
+    const q = quotes[s].intraday
+    return (quotes[s].name ?? s)+' '+fmtClose(q.price,s)+' '+priceUnit(s)+' ('+time(q.at)+')'
+})
+$('intraday').textContent = live.length ? 'W trakcie sesji · '+live.join(' · ') : ''
+function renderSessionQuotes(snapshot) {
+    const now = new Date()
+    const active = snapshot?.day === nyDate.format(now) && snapshot.day > (quotes.SPY?.date ?? '')
+    const sessionQuotes = active ? snapshot.quotes : {}
+    const times = indexSymbols.map(symbol => sessionQuotes[symbol]?.at).filter(Boolean).sort()
+    $('quoteDate').textContent = times.length ? 'Świece 5 min · '+clock(Date.parse(times.at(-1)), now) :
+        quotes.SPY ? 'Zamknięcie '+shortDate(quotes.SPY.date) : '—'
+    for (const symbol of indexSymbols) {
+        const row = $('indexStrip').querySelector('[data-symbol="'+symbol+'"]')
+        const q = quotes[symbol], live = sessionQuotes[symbol]
+        if (!row) continue
+        const [price, change] = row.querySelector('.val').children
+        price.textContent = live ? fmt(live.price) : q ? fmt(q.close) : '—'
+        const value = live ? live.change : q?.day
+        change.className = sign(value)
+        change.textContent = q || live ? arrow(value) : 'brak danych'
+        row.querySelector('.two span').textContent = indexNames[symbol] +
+            (live ? ' · '+clock(Date.parse(live.at), now) : q && times.length ? ' · '+shortDate(q.date) : '')
+    }
+    for (const cell of $('quotes').querySelectorAll('[data-session-symbol]')) {
+        const symbol = cell.dataset.sessionSymbol, q = quotes[symbol], live = sessionQuotes[symbol]
+        cell.textContent = live ? shortDate(snapshot.day)+' · '+clock(Date.parse(live.at), now) : q.date
+        cell.nextElementSibling.textContent = fmtClose(live?.price ?? q.close, symbol)+' '+priceUnit(symbol)
+        const change = cell.nextElementSibling.nextElementSibling
+        const value = live ? live.change : q.day
+        change.className = sign(value)
+        change.textContent = pct(value)
+    }
+}
+let sessionQuoteVersion = null
+function pollSessionQuotes() {
+    const script = document.createElement('script')
+    script.src = 'panel-kursy.js?v='+Date.now()
+    script.onload = () => {
+        const snapshot=window.paperSessionQuotes
+        const version=JSON.stringify(snapshot)
+        if(version!==sessionQuoteVersion){
+            sessionQuoteVersion=version
+            renderSessionQuotes(snapshot)
+            renderTrialOpening(snapshot)
+            renderTrialBalances(d.trials, snapshot?.trials)
+            renderHeadlines()
+            renderLive(latestLive)
+        }
+        script.remove()
+    }
+    script.onerror = () => script.remove()
+    document.head.append(script)
+}
+pollSessionQuotes()
+setInterval(pollSessionQuotes, 1000)
+
+const newsGroups = d.latestNews?.groups ?? {}
+const newsFilter = $('newsSymbol')
+for (const symbol of Object.keys(newsGroups)) newsFilter.add(new Option(quoteLabel(symbol),symbol))
+function renderHeadlines() {
+    const selected=newsFilter.value
+    const group = newsGroups[selected]
+    const items = selected ? group?.items??[] : Object.values(newsGroups).flatMap(group => group.items)
+    const live=window.paperSessionQuotes?.news
+    for (const symbol of new Set((live?.items??[]).flatMap(row=>row.ids))) {
+        if (!Array.from(newsFilter.options).some(option=>option.value===symbol)) newsFilter.add(new Option(quoteLabel(symbol),symbol))
+    }
+    const fresh=(live?.items??[]).filter(row=>!selected || row.ids.includes(selected))
+        .map(row=>({id:row.id,url:row.url,title:row.text,publishedAt:row.at,symbols:row.ids,publisher:row.publisher??row.kind}))
+    $('newsReadAt').textContent=live?.at?'Dziennik sesji · ostatni nowy materiał '+time(live.at):d.latestNews&&d.updated?'Migawka · '+time(d.updated):''
+    const newsItems = [...new Map([...items,...fresh].map(item => [item.url,item])).values()]
+        .sort((a,b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0,8)
+    const headlines = newsItems.length ? '<ul class="news-list">'+newsItems.map(item =>
+        '<li><small><span class="tag">'+safe(item.symbols.join(' · '))+'</span> · '+
+        safe(item.publisher)+' · '+safe(time(item.publishedAt))+'</small>'+link(item.url,item.title)+'</li>').join('')+'</ul>' :
+        '<p class="dim">Brak nagłówków w ostatnim odczycie.</p>'
+    $('headlines').innerHTML = headlines + (group?.issuer ? '<p class="meta">'+link(group.issuer,'Relacje inwestorskie')+'</p>' : '')
+}
+newsFilter.addEventListener('change',renderHeadlines)
+renderHeadlines()
+if(d.social?.at) $('optionReadAt').textContent='Odczyt X · '+time(d.social.at)+' · wykonania wymagają potwierdzenia giełdowego'
+const optionFlow = d.optionFlow ?? []
+const optionFilter = $('optionSymbol')
+const optionSymbols = [...new Set(optionFlow.flatMap(row => row.symbols))].sort()
+for (const symbol of optionSymbols) optionFilter.add(new Option(symbol, symbol))
+optionFilter.disabled = !optionSymbols.length
+function renderOptionFlow() {
+    const filter = optionFilter.value
+    const rows = optionFlow.filter(row => !filter || row.symbols.includes(filter)).slice(0, 12)
+    $('optionFlow').innerHTML = rows.length ? '<ul class="news-list">' + rows.map(row => {
+        const stamp = row.publishedAt ? time(row.publishedAt) : row.publishedDate ?? 'Czas publikacji niedostępny'
+        const meta = ['@' + row.handle, stamp, row.via].filter(Boolean).join(' · ')
+        if (row.type === 'komentarz') {
+            const label = row.text.length > 170 ? row.text.slice(0, 169) + '…' : row.text
+            return '<li><small>' + safe(row.symbols.join(' · ') + ' · Interpretacja autora' +
+                (row.mentionsBladeMap ? ' · wzmianka o BladeMap' : '') + ' · ' + meta) +
+                '</small>' + link(row.url, label) + '</li>'
+        }
+        const quantity = row.estimatedContracts === null ? '' : ' · szac. ' + row.estimatedContracts + ' kontr.'
+        const label = row.symbols[0] + ' · ' + row.kind + ' ' + fmt(row.strike) + ' USD · ' + row.expires
+        const details = 'Zgłoszone ' + row.side + ' · ' + fmt(row.totalPremium) + ' USD premii · ' +
+            fmt(row.premiumPerContract) + ' USD/kontrakt przy ×' + row.assumedMultiplier + quantity
+        return '<li><small>' + safe(meta) + '</small>' + link(row.url,label) + '<small>' + safe(details) + '</small></li>'
+    }).join('') + '</ul>' : '<p class="meta">Brak zapisanych obserwacji opcyjnych.</p>'
+}
+optionFilter.addEventListener('change', renderOptionFlow)
+renderOptionFlow()
+const social = d.social
+if (social?.at) $('xReadAt').textContent = 'Publiczne wpisy autorów · odczyt ' + time(social.at)
+const socialError = Object.entries(social?.errors ?? {}).map(([handle, reason]) =>
+    '<p class="meta">@' + safe(handle) + ' · ' + safe(reason) + '</p>').join('')
+const socialPosts = (social?.accounts ?? []).map(group =>
+    '<div class="research-sub"><h3>' + link(group.profile,'@' + group.handle) + '</h3><ul class="news-list">' +
+    group.posts.map(post => {
+        const text = post.text.trim().split(/\s+/).filter(Boolean)
+        const preview = text.slice(0,22).join(' ').slice(0,250)
+        const label = preview ? preview + (text.length>22||preview.length===250?'…':'') : 'Wpis z załącznikiem'
+        const stamp = post.publishedAt ? time(post.publishedAt) : post.publishedDate ?? 'Data niedostępna'
+        const meta = [stamp,post.via,post.hasMedia?'załącznik':null,post.tags.length?post.tags.join(', '):null].filter(Boolean).join(' · ')
+        return '<li><small>' + safe(meta) + '</small>' + link(post.url,label) + '</li>'
+    }).join('') + '</ul></div>'
+).join('')
+$('xPosts').innerHTML = socialError + socialPosts +
+    (!socialPosts&&!socialError?'<p class="meta">Brak wpisów w ostatnim odczycie.</p>':'')
+const hiper = d.hyperliquid
+if (hiper?.at) $('hlReadAt').textContent = 'Publiczne dane portfeli · odczyt ' + time(hiper.at)
+const hiperContent = (hiper?.accounts ?? []).map(account => {
+    if (!account.address) {
+        return '<div class="research-sub"><h3>' + safe(account.label) + '</h3>' +
+            '<span class="trial-pill">Oczekuje na publiczny adres 0x</span>' +
+            (account.profileSource ? '<p class="meta">' + link(account.profileSource,'Wpis autora o Liquid') + '</p>' : '') + '</div>'
+    }
+    const positions = account.positions.map(p => '<li><strong>' + safe(p.coin + ' · ' + p.side) + '</strong>' +
+        '<br><small class="meta">' + safe('Wejście '+fmt(p.entry)+' · rozmiar '+fmt(p.size)+
+        (p.leverage===null?'':' · '+p.leverage+'×')+' · otwarty PnL '+fmt(p.unrealizedPnl)) + '</small></li>').join('')
+    const fills = account.fills.slice(0,5).map(f => '<li><strong>' + safe(f.coin+' · '+(f.direction??f.side??'wykonanie')) +
+        '</strong><br><small class="meta">' + safe(time(f.at)+' · '+fmt(f.size)+' po '+fmt(f.price)) + '</small></li>').join('')
+    const limited = Object.keys(account.errors).length ? '<p class="warning">' +
+        safe('Częściowy odczyt · '+Object.keys(account.errors).join(', ')) + '</p>' : ''
+    return '<div class="research-sub"><h3>' + safe(account.label) + '</h3><p class="meta">' +
+        link(account.explorer,'Portfel w eksploratorze') + ' · ' + safe(account.attribution) + '</p>' + limited +
+        '<details open><summary>Pozycje perp</summary>' + (positions ? '<ul class="line-list">'+positions+'</ul>' :
+        '<p class="meta">Brak pozycji w zwróconych danych.</p>') + '</details>' +
+        '<details><summary>Ostatnie wykonania</summary>' + (fills ? '<ul class="line-list">'+fills+'</ul>' :
+        '<p class="meta">Brak wykonań w odczycie.</p>') + '</details></div>'
+}).join('')
+$('hlAccounts').innerHTML = hiper?.error ? '<p class="meta">'+safe(hiper.error)+'</p>' :
+    hiperContent || '<p class="meta">Brak portfeli na liście.</p>'
+for (const symbol of Object.keys(quotes)) $('symbol').add(new Option(quoteLabel(symbol),symbol))
+
+// ===== Wykresy =====
+function legend(id,names,offset=0,palette=colors) {
+    $(id).innerHTML = names.map((name,i) => '<span class="key"><i class="dot" style="background:'+palette[i+offset]+'"></i>'+safe(name)+'</span>').join('')
+}
+function plot(id,series,format,offset=0,palette=colors) {
+    const canvas = $(id), ctx = canvas.getContext('2d')
+    const w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
+    if (!w || !h) return
+    canvas.width = w*ratio
+    canvas.height = h*ratio
+    ctx.scale(ratio,ratio)
+    const fontSize = .8 * parseFloat(getComputedStyle(document.body).fontSize)
+    const scale = fontSize/12
+    ctx.font = fontSize+'px system-ui'
+    const values = series.flatMap(points => points.map(point => point[1]))
+    const dates = [...new Set(series.flatMap(points => points.map(point => point[0])))].sort()
+    ctx.fillStyle = '#9a9cb0'
+    if (!dates.length) {
+        ctx.fillText('Brak danych do wykresu.',8,h/2)
+        return
+    }
+    const min = Math.min(...values), max = Math.max(...values), padding = (max-min)*.09 || 1
+    const axisValues = Array.from({length:5},(_,i) => min-padding+i*(max-min+2*padding)/4)
+    const left = Math.max(65*scale,...axisValues.map(n => ctx.measureText(format(n)).width + 12*scale))
+    const right = w-12*scale
+    const bottom = h-27*scale
+    const y = n => bottom-(h-40*scale)*(n-min+padding)/(max-min+2*padding)
+    const x = new Map(dates.map((date,i) => [date,left+i*Math.max(0,right-left)/Math.max(1,dates.length-1)]))
+    for (const n of axisValues) {
+        ctx.beginPath()
+        ctx.strokeStyle = 'rgba(255,255,255,.06)'
+        ctx.moveTo(left,y(n))
+        ctx.lineTo(right,y(n))
+        ctx.stroke()
+        ctx.fillText(format(n),0,y(n)+4*scale)
+    }
+    const labels = [...new Set([0,Math.floor((dates.length-1)/2),dates.length-1])]
+    labels.forEach((i,index) => {
+        ctx.textAlign = index===0?'left':index===labels.length-1?'right':'center'
+        ctx.fillText(dates[i].slice(5),x.get(dates[i]),h-6*scale)
+    })
+    const primary = series[0]
+    if (id === 'market' && primary?.length > 1) {
+        const gradient = ctx.createLinearGradient(0,14*scale,0,bottom)
+        gradient.addColorStop(0,'rgba(165,141,252,.31)')
+        gradient.addColorStop(1,'rgba(165,141,252,0)')
+        ctx.fillStyle = gradient
+        ctx.beginPath()
+        ctx.moveTo(x.get(primary[0][0]),bottom)
+        for (const [date,value] of primary) ctx.lineTo(x.get(date),y(value))
+        ctx.lineTo(x.get(primary.at(-1)[0]),bottom)
+        ctx.closePath()
+        ctx.fill()
+    }
+    series.forEach((points,i) => {
+        ctx.beginPath()
+        ctx.strokeStyle = palette[i+offset]
+        ctx.lineWidth = 2*scale
+        points.forEach(([date,n],j) => j?ctx.lineTo(x.get(date),y(n)):ctx.moveTo(x.get(date),y(n)))
+        ctx.stroke()
+        if (points.length) {
+            ctx.beginPath()
+            ctx.fillStyle=palette[i+offset]
+            ctx.arc(x.get(points.at(-1)[0]),y(points.at(-1)[1]),3.25*scale,0,Math.PI*2)
+            ctx.fill()
+        }
+    })
+}
+// Linia bez osi: B wyróżnione z wypełnieniem, pozostałe próby cienko; pusta próba = przerywana linia startu.
+function spark(id, series) {
+    const canvas = $(id), ctx = canvas.getContext('2d')
+    const w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
+    if (!w || !h) return
+    canvas.width = w*ratio
+    canvas.height = h*ratio
+    ctx.scale(ratio,ratio)
+    const values = series.flatMap(s => s.points)
+    const usable = series.some(s => s.points.length > 1)
+    const min = Math.min(1, ...values), max = Math.max(1, ...values), span = (max-min) || 1
+    const y = n => 6 + (h-12)*(1-(n-min)/span)
+    ctx.setLineDash([3,5])
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(0, usable ? y(1) : h/2)
+    ctx.lineTo(w, usable ? y(1) : h/2)
+    ctx.stroke()
+    ctx.setLineDash([])
+    if (!usable) return
+    for (const s of [...series].sort((a,b) => a.main - b.main)) {
+        const n = s.points.length
+        if (n < 2) continue
+        const x = i => i*(w-6)/(n-1)
+        if (s.main) {
+            const gradient = ctx.createLinearGradient(0,0,0,h)
+            gradient.addColorStop(0, s.color+'55')
+            gradient.addColorStop(1, s.color+'00')
+            ctx.fillStyle = gradient
+            ctx.beginPath()
+            ctx.moveTo(0,h)
+            s.points.forEach((v,i) => ctx.lineTo(x(i),y(v)))
+            ctx.lineTo(x(n-1),h)
+            ctx.closePath()
+            ctx.fill()
+        }
+        ctx.beginPath()
+        ctx.strokeStyle = s.main ? s.color : s.color+'99'
+        ctx.lineWidth = s.main ? 2.5 : 1.25
+        s.points.forEach((v,i) => i ? ctx.lineTo(x(i),y(v)) : ctx.moveTo(x(i),y(v)))
+        ctx.stroke()
+        if (s.main) {
+            ctx.beginPath()
+            ctx.fillStyle = s.color
+            ctx.arc(x(n-1),y(s.points[n-1]),3.5,0,Math.PI*2)
+            ctx.fill()
+        }
+    }
+}
+function chartMarket(){
+    const choice = $('symbol').value
+    for (const button of $('indexStrip').querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.symbol === choice))
+    }
+    const symbols = (choice==='market'?indexSymbols:[choice]).filter(s => quotes[s])
+    legend('marketLegend',symbols.map(s => quotes[s].name ?? s))
+    $('marketLegend').append(choice==='market'?'Start = 100':priceUnit(choice))
+    plot('market',symbols.map(s => {
+        const points = quotes[s].series.slice(-sessions)
+        return choice==='market'?points.map(([t,n]) => [t,n/points[0][1]*100]):points
+    }), choice==='market' ? fmt : amount => fmtClose(amount, choice))
+}
+function chartRisk(){
+    const sentiment = $('riskSeries').value === 'fear'
+    legend('riskLegend',sentiment?['Fear & Greed']:['VIX','VXN'],sentiment?0:1)
+    const points = sentiment?[(d.fear?.series ?? []).slice(-63)]:['VIX','VXN'].map(s => (d[s]?.series ?? []).slice(-63))
+    plot('riskChart',points,fmt,sentiment?0:1)
+}
+
+
+function renderResearch() {
+    const report = d.research
+    if (!report?.symbols?.length) {
+        $('researchDate').textContent = 'Raport badawczy pojawi się po uruchomieniu przeglądu edge.'
+        return
+    }
+    $('researchDate').textContent = 'Odczyt ' + time(report.at) + ' · Sesja do ' + report.cutoff
+    const picker = $('researchSymbol')
+    if (!picker.options.length) {
+        for (const symbol of report.symbols) picker.add(new Option(quoteLabel(symbol), symbol))
+        picker.hidden = false
+    }
+    const row = report.research[picker.value]
+    const benchmark = quotes[row.symbol]?.currency === 'KRW' ? 'KOSPI' : 'SMH'
+    const relative = row.technicals?.relatives?.[benchmark]
+    const market = report.regime
+    const chip = (label, value) => metric(safe(label),safe(value))
+    const cards = [
+        chip('Względem ' + benchmark + ' · 20 sesji',pct(relative?.relative[20])),
+        chip('ATR 14 / cena',pct(row.technicals?.atrPct).replace('+','')),
+        chip('Od maksimum 52 tyg.',pct(row.technicals?.fromHigh252)),
+    ].join('')
+    const wider = [
+        'VIX − VIX3M ' + fmt(market.vixFrontMinus3m) + ' pkt',
+        '10Y USA ' + fmt(market.tnx?.value) + '%',
+        'RSP/SPY ' + pct(market.rspSpy?.relative[20]),
+        'HYG/IEF ' + pct(market.hygIef?.relative[20]),
+        ...(market.kospi ? ['KOSPI ' + pct(market.kospi.day) + ' · ' + shortDate(market.kospi.date)] : []),
+    ].map(safe).join(' · ')
+    const seq = (items, fn) => items?.length ?
+        '<ul class="line-list">'+items.map(item => '<li>'+fn(item)+'</li>').join('')+'</ul>' : ''
+    const s = row.signals
+    const signal = s ? '<p class="signal-check">'+safe('Wybicie z ' + s.date + ' · ' +
+        (s.direction?.toUpperCase() ?? (s.abovePriorHigh ? 'LONG' : 'brak')) + ' · zamknięcie ' + fmt(s.price) +
+        ' USD · zakres poprzedniej sesji ' + fmt(s.priorLow) + '–' + fmt(s.priorHigh) + ' USD · SMH ' + pct(s.sectorDaily))+'</p>' : ''
+    const value = row.valuation
+    const scenarios = value ? '<h3>Micron po normalizacji zysków</h3><div class="scroll"><table class="research-table">'+
+        '<thead><tr><th>Wariant</th><th>EPS</th><th>C/Z</th><th>Wycena</th></tr></thead><tbody>'+
+        value.assumptions.map(a => '<tr>'+td(safe(a.name))+td(fmt(a.eps)+' USD')+td(fmt(a.multiple)+'×')+
+            td(fmt(a.impliedPrice)+' USD')+'</tr>').join('')+'</tbody></table></div>'+
+        '<p class="meta">Kurs '+fmt(value.price)+' USD implikuje EPS '+value.reverse.map(x =>
+            fmt(x.impliedEps)+' USD przy '+x.multiple+'×').join(' · ')+'. Założenia scenariuszowe.</p>' : ''
+    const stats = row.fundamentals?.annual
+    const fundamentals = stats ? '<p class="meta">SEC, rok do '+safe(stats.end)+' · '+safe('Przychody '+
+        fmt(stats.values.revenue.value/1e9)+' mld USD')+' · '+safe(Number.isFinite(stats.fcf) ?
+        'CFO − nakłady na środki trwałe '+fmt(stats.fcf/1e9)+' mld USD' : 'CFO − nakłady niedostępne')+
+        ' · '+link(stats.source,'Raport')+'</p>' : ''
+    const forecast = row.estimates
+    const eps = forecast ? '<h3 style="margin-top:12px">Konsensus EPS · '+safe(forecast.currency ?? 'USD')+'</h3><div class="scroll"><table class="research-table">'+
+        '<thead><tr><th>Okres</th><th>Dziś</th><th>30 dni temu</th><th>90 dni temu</th><th>Analitycy</th></tr></thead><tbody>'+
+        forecast.periods.filter(period => period.annual).map(period =>
+            '<tr>'+td(safe(period.period.replace('Current Year','Bieżący FY').replace('Next Year','Następny FY')))+
+            td(fmt(period.current))+td(forecast.basisWarning?'—':fmt(period.history[30]))+
+            td(forecast.basisWarning?'—':fmt(period.history[90]))+
+            td(period.analysts===null?'—':String(period.analysts))+'</tr>').join('')+
+        '</tbody></table></div><p class="meta">'+safe(forecast.mode)+(forecast.basisWarning?' · '+safe(forecast.basisWarning):'')+' · '+link(forecast.source,'Źródło prognoz')+'</p>' : ''
+    const dated = seq(row.datedEvidence, item => '<span class="date-inline">'+safe(item.date)+'</span>'+link(item.url,item.text))
+    const filings = seq(row.filings?.rows.slice(0,3), item => '<span class="date-inline">'+safe(item.filingDate)+
+        '</span>'+link(item.url,item.form+(item.items.length?' · '+item.items.join(', '):'')))
+    const calendar = seq(report.calendar.filter(item => item.symbol === 'Rynek' || item.symbol === row.symbol), item => '<span class="date-inline">'+safe(item.date)+'</span>'+link(item.url,item.text))
+    const contracts = report.prediction.filter(feed => !feed.query.toLowerCase().includes('micron') || row.symbol === 'MU').flatMap(feed => {
+        const choices = feed.events[0]?.contracts ?? []
+        return [...choices].sort((a,b) => Number(b.usable)-Number(a.usable) || b.implied-a.implied).slice(0,2)
+    })
+    const odds = seq(contracts, item => '<strong>'+pct(item.implied).replace('+','')+'</strong> '+link(item.source,item.question)+
+        '<br><small class="meta">'+safe('Spread ' + (Number.isFinite(item.spread) ? fmt(item.spread*100)+' p.p.' : '—')+
+        ' · płynność '+fmt(item.liquidity)+' USD')+'</small>'+
+        (item.flags.length ? '<br><small class="status-label">'+safe(item.flags.join(' · '))+'</small>' : ''))
+    const videos = seq(Object.values(report.videos).flatMap(feed => feed.items.slice(0,2)), item =>
+        '<span class="date-inline">'+safe(item.publishedAt?.slice(0,10) ?? '')+'</span>'+link(item.url,item.title))
+    const test = row.symbol === 'MU' ? report.study?.study : null
+    const caseStudy = test ? '<h3>Test warunku cenowego MU</h3><div class="scroll"><table class="research-table">'+
+        '<thead><tr><th>Sesji</th><th>Próba</th><th>Mediana MU</th><th>Wobec SMH*</th><th>Baza MU</th></tr></thead><tbody>'+
+        Object.entries(test).map(([days,t])=>'<tr>'+td(days)+td(t.signal.count)+td(pct(t.signal.median))+
+        td(Number.isFinite(t.signal.medianExcess)?fmt(t.signal.medianExcess*100)+' p.p.':'—')+td(pct(t.unconditional.median))+'</tr>').join('')+
+        '</tbody></table></div><p class="meta">* Mediana różnicy po kosztach. Baza to okna bez warunku wejścia. Test historyczny obejmuje warunek cenowy.</p>' : ''
+    const warnings = Object.entries(report.errors).flatMap(([group, issue]) =>
+        typeof issue === 'object' ? Object.keys(issue).map(key => group+' '+key) : [group])
+    const issuer = row.issuer ? '<p class="meta">'+link(row.issuer,'Relacje inwestorskie')+'</p>' : ''
+    $('researchBody').innerHTML = '<p class="meta">'+wider+'</p><div class="metrics">'+cards+'</div>'+signal+issuer+
+        (warnings.length ? '<p class="warning">'+safe('Brak odczytu: '+warnings.join(' · '))+'</p>' : '')+
+        '<div class="research-stack" style="margin-top:14px"><div class="research-sub">'+scenarios+
+        eps+'<h3>Wnioski do sprawdzenia</h3>'+fundamentals+(dated||'<p class="meta">Brak zapisanej tezy dla spółki.</p>')+
+        (filings?'<details><summary>Ostatnie dokumenty SEC</summary>'+filings+'</details>':'')+
+        (caseStudy?'<div style="margin-top:13px">'+caseStudy+'</div>':'')+'</div><div class="research-sub">'+
+        '<h3>Kalendarz</h3>'+(calendar||'<p class="meta">Brak nadchodzących dat w dzienniku.</p>')+
+        (odds?'<details open><summary>Polymarket</summary><p class="meta">Ceny kontraktów według warunków zdarzenia.</p>'+odds+'</details>':'')+
+        (videos?'<details><summary>Materiały wideo</summary>'+videos+'</details>':'')+'</div></div>'
+}
+$('researchSymbol').addEventListener('change',renderResearch)
+renderResearch()
+
+function renderStopStudy() {
+    const studies = d.stopStudies ?? {}
+    const study = studies['MU/SOXX']
+    if (!study?.stop?.count) return
+    const control = studies['XLV/RSP']?.stop
+    const stop = study.stop
+    const pp = x => (x > 0 ? '+' : '') + fmt(100*x) + ' p.p.'
+    const pctAbs = x => fmt(100*x) + '%'
+    const ci = stop.meanDelta90 ? stop.meanDelta90.map(pp).join(' do ') : 'brak'
+    $('stopStudyDetail').innerHTML = '<p>ATR opisuje typowy dzienny zakres ruchu z ostatnich 14 sesji. W tym teście stop dla longa leżał dwa ATR poniżej wejścia. Przy luce w dół symulator używał ceny otwarcia z poślizgiem.</p>'+
+        '<p class="meta">To test historyczny Microna. D stosuje stop 1,5% od ceny wejścia.</p><p class="meta">' + safe(study.symbol+'/'+study.benchmark+' · '+
+        study.period.from+' – '+study.period.through+' · '+stop.count+' okazji · 5 sesji') +
+        '</p><p>Stop zadziałał '+stop.activated+' razy ('+pctAbs(stop.activationRate)+'), w tym '+stop.gaps+
+        ' z luką. W '+stop.missedRecoveries+' przypadkach wyjście czasowe dało wyższy wynik.</p>'+
+        '<p>Średnia netto '+pct(stop.timeMean)+' przy wyjściu czasowym i '+pct(stop.stopMean)+
+        ' przy stopie. Różnica '+pp(stop.meanDelta)+' · 90% przedział '+ci+'.</p>'+
+        '<p>Średnia z najgorszych 10% '+pct(stop.timeWorst10)+' → '+pct(stop.stopWorst10)+
+        '. Względna poprawa '+pctAbs(stop.tailImprovement)+' wobec progu 25% z audytu.</p>'+
+        '<p class="meta">Aktywacje według sesji '+safe(Object.entries(stop.activationBySession).map(([day,n])=>
+            day+'. sesja '+n).join(' · '))+'</p>'+
+        (control?.count ? '<p class="meta">Kontrola XLV/RSP · '+control.count+' okazji · '+
+            pctAbs(control.activationRate)+' aktywacji · poprawa najgorszych 10% '+pctAbs(control.tailImprovement)+'</p>' : '')
+    $('stopStudy').hidden = false
+}
+renderStopStudy()
+
+// ===== Próby: Przegląd (liczby) i zakładka Próby (szczegóły) =====
+const decisions = {accept:'przyjęte',reject:'gotówka',reverse:'przeciwny kierunek',long:'LONG',short:'SHORT',cash:'gotówka'}
+const decisionLabel = assessment => decisions[assessment?.action ?? assessment?.outcome] ?? '—'
+const signalLabel = row => (row.direction ?? 'long').toUpperCase()
+function trialBatch(trial) {
+    const pending=(trial?.opportunities??[]).filter(row=>row.signal && ['oczekuje','oczekuje_danych'].includes(row.phase))
+    const signalDay=pending.map(row=>row.date).sort().at(-1)
+    const rows=pending.filter(row=>row.date===signalDay)
+    const day=signalDay?nextSession(signalDay):null
+    return {rows,day,opening:day?regularOpen(day):NaN}
+}
+function trialChoice(row,opening) {
+    return Date.parse(row.assessment?.at)<opening ? row.assessment.action : null
+}
+function trialIntent(batch,id) {
+    const actions=batch.rows.map(row=>id==='research'?trialChoice(row,batch.opening):row.direction)
+    const labels=id==='sector'?[['short','short na SMH'],['long','long na SMH']]:
+        [['short','short'],['long','long'],['cash','w gotówce']]
+    return labels.map(([side,label])=>[actions.filter(action=>action===side).length,label])
+        .filter(([count])=>count).map(([count,label])=>count+' '+label).join(' · ') || 'Brak decyzji'
+}
+function renderTrialOpening(snapshot) {
+    const batch=trialBatch(d.trials)
+    const prices=snapshot?.day===batch.day?snapshot.quotes:{}
+    const usable=batch.rows.some(row=>Number.isFinite(prices[row.symbol]?.open)) || Number.isFinite(prices.SMH?.open)
+    $('trialOpening').hidden=!usable
+    $('trialCurrentPositions').hidden=!usable||!d.solPaused
+    if(!usable) return
+    const choice=action=>({long:'Long',short:'Short',cash:'Gotówka'})[action]??'—'
+    const position=(symbol,action)=>{
+        const q=prices[symbol]
+        if(!['long','short'].includes(action) || !(q?.open>0)) return safe(choice(action))
+        const direction=action==='short'?-1:1
+        const move=Number.isFinite(q.price)?direction*(q.price/q.open-1):null
+        return safe(choice(action)+' · '+fmt(q.open)+' USD')+
+            (move!==null?' <strong class="'+sign(move)+'">'+safe(pct(move))+'</strong>':'')
+    }
+    $('trialOpeningRows').innerHTML='<p class="meta">Kurs wejścia i zmiana od otwarcia w kierunku pozycji, przed kosztami.</p>'+
+        '<div class="table-wrap"><table class="live-orders"><thead><tr><th>Sygnał</th><th>A · Spółka</th>'+(d.solPaused?'':'<th>B · AI</th>')+'<th>C · SMH</th></tr></thead><tbody>'+
+        batch.rows.map(row=>'<tr>'+[safe(row.symbol),position(row.symbol,row.direction),...(d.solPaused?[]:[position(row.symbol,trialChoice(row,batch.opening))]),
+            position('SMH',row.direction)].map(value=>td(value)).join('')+'</tr>').join('')+'</tbody></table></div>'
+    if(d.solPaused) $('trialCurrentPositions').innerHTML=$('trialOpeningRows').innerHTML
+}
+function renderTrialBalances(trial, preview) {
+    if (!trial) return
+    const variants = preview?.variants ?? trial.variants ?? []
+    const variantsById = Object.fromEntries(variants.map(v=>[v.id,v]))
+    const main = d.solPaused ? variantsById.rule : variantsById.research
+    const planned = trialBatch(trial)
+    $('trialCurrent').innerHTML=d.solPaused?variants.filter(v=>v.id==='rule'||v.id==='sector').map(v=>
+        metric(v.id==='rule'?'A · Spółki':'C · SMH',fmt(v.equity)+' USD',
+            pct(v.change)+' · '+(v.trades-v.completed)+' otw. · '+v.completed+' zamk.')).join(''):''
+    if(d.solPaused) $('trialStart').textContent=preview?.at?'Wycena z '+localClock.format(new Date(preview.at)):'Ostatnia zapisana wycena'
+    if (main) {
+        const st = styleOf(main, variants.indexOf(main))
+        $('trialHero').innerHTML = '<div class="hero-label" style="--c:'+st.color+'"><i></i>'+safe(d.solPaused?'A · Bez filtra':st.label)+'</div>'+bigNumber(main.equity)+
+            '<div class="change"><b class="'+sign(main.change)+'">'+arrow(main.change)+'</b> od startu · '+main.completed+' zamkniętych</div>'+
+            (planned.rows.length ? '<p class="meta">'+safe(trialIntent(planned,main.id))+'</p>' : '')+
+            (preview ? '<p class="meta">Wycena w trakcie sesji · '+safe(localClock.format(new Date(preview.at)))+'</p>' : '')
+    }
+    $('trialCards').innerHTML = variants.filter(v=>v!==main&&(!d.solPaused||v.id!=='research')).map(v=>{
+        const st=styleOf(v,variants.indexOf(v))
+        const info=planned.rows.length ? trialIntent(planned,v.id) : (v.trades-v.completed)+' otw. · '+v.completed+' zamk.'
+        const label=v.id==='rule'?'A · Bez filtra':st.label
+        return '<div class="row"><span class="mark soft" style="--c:'+st.color+'">'+safe(st.mark)+'</span><span class="two"><b>'+
+            safe(label)+'</b><span>'+safe(info)+'</span></span><span class="val"><b>'+fmt(v.equity)+' USD</b><span class="'+
+            sign(v.change)+'">'+arrow(v.change)+'</span></span></div>'
+    }).join('')
+}
+function renderTrials() {
+    const trial = d.trials
+    if (!trial) {
+        $('trialHero').innerHTML = '<div class="empty">Brak danych prób</div>'
+        $('trialProgress').innerHTML = ''
+        $('trialStatus').textContent = 'Próby pojawią się po pierwszym odświeżeniu.'
+        return
+    }
+    renderTrialBalances(trial)
+    const variants = trial.variants ?? []
+    const { progress, targets } = trial
+    const bar = (label, value, target) => {
+        const share = Number.isFinite(value) && target ? Math.min(1, value/target) : 0
+        return '<div><div class="bar-top"><span>'+label+'</span><b>'+(Number.isFinite(value) ? value : '—')+'/'+(target ?? '—')+'</b></div>'+
+            '<div class="track"><i class="'+(share >= 1 ? 'full' : '')+'" style="width:'+(share*100)+'%"></i></div></div>'
+    }
+    const evidence=progress.evidence??{}
+    $('trialProgress').innerHTML = bar('Oceny użyte do werdyktu', evidence.settled, targets.settled)+bar('Odrzucenia w ocenie', evidence.rejected, targets.rejected)+
+        bar('Sesje z oceną', evidence.sessions, targets.sessions)+bar('Sesje z odrzuceniem', evidence.rejectedSessions, targets.rejectedSessions)+
+        '<p class="meta">Rozliczone okazje łącznie · '+safe(progress.settled)+'</p>'
+    const verdict = ({przewaga:'przewaga',nie_wykazano:'nie wykazano'})[progress.evaluation?.verdict] ?? '—'
+    $('verdict').textContent = 'Werdykt: '+verdict
+    $('verdict').classList.toggle('accent', verdict !== '—')
+    // Zakładka Próby
+    if(!d.solPaused) $('trialStart').textContent = (trial.symbols?.length ?? 0)+' spółek · rozszerzenie '+(trial.expandedAt ? time(trial.expandedAt) : '—')+
+        ' · '+fmt(trial.startingCash)+' USD na próbę'
+    const rule = trial.directional ? 'AI wybiera long, short albo gotówkę. C kopiuje kierunek A na SMH. ' :
+        'Wersja long z potwierdzeniem kierunku SMH. '
+    const hint = rule+'Wyjście na zamknięciu '+trial.holdSessions+
+        '. sesji. A i C rozliczają sygnały także po spóźnionym przeglądzie. B to czysta decyzja AI zapisana przed otwarciem. '+
+        'Budżet pozycji do '+Math.round(trial.weight*100)+'%, limit nowych wejść '+Math.round(trial.exposureLimit*100)+'% ekspozycji na próbę.'
+    const warnings = [
+        trial.waitingFor ? 'Brak ceny do rozliczenia '+trial.waitingFor+' · '+(trial.waitingForSymbols ?? []).join(', ')+'.' : '',
+        !trial.hasPrices ? 'Dane do wyceny są chwilowo niedostępne.' : '',
+        trial.missingSymbols?.length ? 'Brak pobranych notowań · '+trial.missingSymbols.join(', ')+'.' : '',
+        trial.gaps ? 'Brak danych dla '+trial.gaps+' obserwacji spółka–sesja.' : '',
+    ]
+    $('trialStatus').textContent = [d.solPaused?'A gra na spółkach, C odtwarza te same wejścia na SMH. Wyjście na koniec piątej sesji.':hint, ...warnings.filter(Boolean)].join(' ')
+    $('trialCounters').innerHTML =
+        variants.map((v,i) => metric(safe(v.name), fmt(v.equity)+' USD', pct(v.change)+' · '+v.trades+' wejść · '+v.completed+' zamkniętych · obsunięcie '+pct(v.drawdown))).join('')+
+        metric('Rozliczone okazje', progress.settled, progress.sessions+' odrębnych sesji sygnałowych')+
+        metric('Oceny użyte do werdyktu',(evidence.settled??'—')+' / '+targets.settled,(evidence.accepted??'—')+' przyjętych · '+(evidence.rejected??'—')+' odrzuconych')+
+        metric('Bez terminowej oceny AI (B)', progress.unreviewed, progress.late+' wykrytych po otwarciu')+
+        metric('Sygnały / pozycje w toku', progress.signals+' / '+progress.open,
+            trial.directional ? (progress.longs+' long · '+progress.shorts+' short') : 'Sygnały long')+
+        (trial.directional ? metric('B w przeciwną stronę', progress.reversed, 'Rozliczone osobno od filtra przyjąć / odrzucić') : '')+
+        metric('Sesje z oceną w werdykcie', (evidence.sessions??'—')+' / '+targets.sessions)+
+        metric('Sesje z odrzuceniem w werdykcie', (evidence.rejectedSessions??'—')+' / '+targets.rejectedSessions)+
+        metric('Rewizje dostawcy', trial.revisions?.count ?? 0, (trial.settlements ?? 0)+' zamrożonych rozliczeń')+
+        (progress.evaluation ? metric('Ocena B', ({przewaga:'przewaga',nie_wykazano:'nie wykazano'})[progress.evaluation.verdict] ?? 'wstępnie',
+            'różnica '+pct(progress.evaluation.diff)+' · p = '+fmt(progress.evaluation.pValue)) : '')
+    $('trialBySymbol').innerHTML = trial.bySymbol.map(row => '<tr>'+td(safe(row.symbol))+td(row.signals)+
+        td(row.open)+td(row.settled)+td(row.accepted)+td(row.rejected)+td(row.unreviewed)+'</tr>').join('')
+    if (Number.isFinite(progress.acceptedExcess) && Number.isFinite(progress.rejectedExcess)) {
+        $('trialExcess').textContent = 'Średnia nadwyżka netto po becie · akceptacje '+pct(progress.acceptedExcess)+
+            ' · odrzucenia '+pct(progress.rejectedExcess)+'.'
+    }
+    const labels = {
+        oczekuje:'Przed kolejnym otwarciem', oczekuje_danych:'Czeka na potwierdzone ceny',
+        nakladanie:'Poprzednia pozycja tej spółki w toku', otwarte:'Pozycja w toku', zamkniete:'Okazja rozliczona',
+        limit_ekspozycji:'Brak miejsca w limicie ekspozycji',
+    }
+    const filters = {accept:'AI w kierunku sygnału',reject:'AI wybrało gotówkę',reverse:'AI wybrało przeciwny kierunek',brak_oceny:'Ocena AI nie wpłynęła przed otwarciem',
+        spoznione:'A i C rozliczone referencyjnie po spóźnieniu'}
+    const refs = links => (links ?? []).map((url,i) => link(url,'Źródło '+(i+1))).join(' · ')
+    const picker = $('trialSymbol')
+    for (const symbol of trial.symbols) picker.add(new Option(symbol,symbol))
+    const renderOpportunities = () => {
+        const selected = picker.value
+        const rows = trial.opportunities.filter(row => row.signal && (!selected || selected === row.symbol)).slice(0,30)
+        $('trialAll').innerHTML = rows.length ? rows.map(row => {
+            const filter = filters[row.filter ?? row.assessment?.outcome]
+            const meta = safe([row.symbol,'A '+signalLabel(row),row.date,labels[row.phase] ?? row.phase,
+                row.assessment ? 'B (AI) · '+decisionLabel(row.assessment) : ''].filter(Boolean).join(' · '))
+            const reasonOf = (name,a) => a?.reason ? '<p>'+safe(name+' · '+a.reason)+' · '+refs(a.sources)+'</p>' : ''
+            return '<details class="trial-record"><summary>'+meta+'</summary><p class="meta">Obserwacja '+
+                safe(time(row.observedAt))+' · zamknięcie '+safe(row.symbol)+' '+fmt(row.close)+' USD · próg '+fmt(row.direction === 'short' ? row.priorLow : row.priorHigh)+
+                ' USD · SMH '+pct(row.sectorChange)+'</p>'+
+                (filter?'<span class="trial-pill">'+safe(filter)+'</span>':'')+
+                (Number.isFinite(row.assessment?.pPositive)?'<p class="meta">AI: P dodatniej nadwyżki po becie '+fmt(100*row.assessment.pPositive)+'%</p>':'')+
+                reasonOf('AI',row.assessment)+
+                (row.entry?'<p class="meta">Wejście '+safe(time(row.entry.at))+' · '+safe(row.symbol)+' '+fmt(row.entry.stock)+
+                    ' USD · SMH '+fmt(row.entry.smh)+' USD · budżet A/C '+fmt(row.entry.budget)+' USD'+
+                    (Number.isFinite(row.entry.researchBudget)?' · budżet B '+fmt(row.entry.researchBudget)+' USD':'')+'</p>':'')+
+                (row.exit?'<p class="meta">Wyjście '+safe(row.exit.day)+' · '+safe(row.symbol)+' '+fmt(row.exit.stock)+
+                    ' USD · SMH '+fmt(row.exit.smh)+' USD</p>':'')+
+                (Number.isFinite(row.agentReturns?.research)?'<p class="meta">Zwrot netto decyzji B '+pct(row.agentReturns.research)+'</p>':'')+
+                (Number.isFinite(row.excess?.betaAdjusted)?'<p class="meta">Nadwyżka netto sygnału A po becie '+pct(row.excess.betaAdjusted)+
+                    ' · beta '+fmt(row.beta63)+'</p>':'')+'</details>'
+        }).join('') : '<p class="meta">Brak potwierdzonych sygnałów dla tego wyboru.</p>'
+    }
+    picker.addEventListener('change',renderOpportunities)
+    renderOpportunities()
+    $('trialForecasts').innerHTML = trial.forecasts?.length ? trial.forecasts.map((row,i) => {
+        const metric = value => fmt(value)+' '+safe(row.unit)
+        const result = row.actual ? '<p>Wynik '+metric(row.actual.value)+' · błąd '+metric(row.error)+
+            (row.consensusError!==null?' · błąd konsensusu '+metric(row.consensusError):'')+
+            ' · '+link(row.actual.source,'Publikacja')+'</p>' : '<p class="meta">Oczekuje na publikację.</p>'
+        return '<details class="trial-record" '+(i===0?'open':'')+'><summary>'+safe(row.symbol+' · '+row.period+' · '+row.metric)+'</summary>'+
+            '<p><strong>'+metric(row.estimate)+'</strong> · zakres '+fmt(row.low)+'–'+metric(row.high)+
+            (row.consensus?' · '+link(row.consensus.source,'Konsensus')+' '+metric(row.consensus.value):'')+'</p>'+
+            '<p class="meta">Zapis '+safe(time(row.at))+' · termin '+safe(time(row.dueAt))+'</p>'+
+            '<p>'+safe(row.reason)+'</p>'+
+            (row.thesis?.hbm?'<p class="meta">HBM · '+safe(row.thesis.hbm)+'</p>':'')+
+            (row.thesis?.nand?'<p class="meta">NAND · '+safe(row.thesis.nand)+'</p>':'')+
+            '<p class="meta">'+refs(row.sources)+'</p>'+result+'</details>'
+    }).join('') : '<p class="meta">Brak zapisanych prognoz.</p>'
+    $('trialChart').hidden = !trial.curve?.length
+    const chartVariants=variants.filter(v=>!d.solPaused||v.id!=='research')
+    if (trial.curve?.length>1) legend('trialLegend',chartVariants.map(item => item.name),0,chartVariants.map((v,i) => styleOf(v,i).color))
+}
+
+function redrawTrials() {
+    const trial = d.trials
+    if (!trial) return
+    const variants = (trial.variants ?? []).filter(v=>!d.solPaused||v.id!=='research')
+    const curve = trial.curve ?? []
+    if (curve.length<2) return
+    plot('trialChart', variants.map(variant => curve.map(row =>
+        [row.date,row[variant.id]/trial.startingCash-1])), pct, 0, variants.map((v,i) => styleOf(v,i).color))
+}
+
+$('trialArchive').open=!d.solPaused
+renderTrials()
+function redraw(){
+    redrawTrials()
+    chartMarket()
+    chartRisk()
+}
+$('riskSeries').addEventListener('change',chartRisk)
+$('symbol').addEventListener('change',chartMarket)
+for (const button of $('period').querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+        sessions = Number(button.dataset.sessions)
+        for (const option of $('period').querySelectorAll('button')) {
+            option.setAttribute('aria-pressed',String(option === button))
+        }
+        chartMarket()
+    })
+}
+window.addEventListener('resize',redraw)
+
+// Nawigacja zakładkami (pasek boczny). Wykresy (canvas) mierzą szerokość przy rysowaniu,
+// więc po odsłonięciu zakładki trzeba je przerysować: redraw().
+const tabs = [...document.querySelectorAll('[role="tab"]:not([hidden])')]
+function showTab(key, options = {}) {
+    const tab = $('t-' + key)
+    if (!tab || tab.hidden) return
+    for (const item of tabs) {
+        const active = item === tab
+        item.setAttribute('aria-selected', String(active))
+        item.tabIndex = active ? 0 : -1
+        $(item.getAttribute('aria-controls')).hidden = !active
+    }
+    if (options.focus) tab.focus()
+    if (options.top) window.scrollTo({top: 0, behavior: 'instant'})
+    if (options.hash !== false) try { history.replaceState(null, '', '#p-' + key) } catch {}
+    redraw()
+}
+for (const tab of tabs) {
+    tab.addEventListener('click', () => showTab(tab.id.slice(2), {top: true}))
+    tab.addEventListener('keydown', event => {
+        const i = tabs.indexOf(tab)
+        const next = {ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        showTab(tabs[(next + tabs.length) % tabs.length].id.slice(2), {focus: true})
+    })
+}
+for (const button of document.querySelectorAll('[data-goto]')) {
+    button.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        const anchor=button.hash
+        if(anchor&&anchor!=='#p-'+button.dataset.goto){
+            if(location.hash!==anchor) location.hash=anchor
+            else route()
+            return
+        }
+        showTab(button.dataset.goto, {top: true})
+    })
+}
+$('indexStrip').addEventListener('click', event => {
+    if (event.target.closest('button')) showTab('rynek', {top: true})
+})
+function route() {
+    const id = decodeURIComponent(location.hash.slice(1))
+    const target = id ? document.getElementById(id) : null
+    const panel = target?.closest('[role="tabpanel"]')
+    if (!panel || $('t-'+panel.id.slice(2))?.hidden) return false
+    showTab(panel.id.slice(2), {hash: false})
+    if (target !== panel) target.scrollIntoView()
+    else window.scrollTo({top: 0, behavior: 'instant'})
+    return true
+}
+let studyVersion=null
+function markStudyLive() {
+    const books=window.paperTrialsD?.books??{}
+    const at=books.news?.at??books.market?.at
+    const tick=Date.parse(window.paperTrialsD?.tickAt)
+    $('studyAsOf').textContent=(at?'Świeca '+localClock.format(new Date(at)):'')+
+        (Number.isFinite(tick)&&Date.now()-tick<30000?' · Stop na żywo':' · Stop ze świec 5 min')
+    for(const [id,row] of Object.entries(books)){
+        let equity=row.equity
+        const cutoff=Date.parse(row.at)
+        const live=[]
+        for(const position of row.open){
+            const tick=liveStockQuote(position.symbol,row)
+            const usable=tick&&tick.at>=cutoff&&Number.isFinite(position.sensitivity)&&Number.isFinite(position.mark)
+            const movement=usable?(tick.price-position.mark)*position.sensitivity:0
+            equity+=movement
+            if(usable) live.push(tick.at)
+            const price=usable?tick.price:position.mark
+            const pnl=Number.isFinite(position.pnl)?position.pnl+movement:null
+            for(const el of document.querySelectorAll('[data-d-mark="'+id+':'+CSS.escape(position.symbol)+'"]')){
+                el.textContent=Number.isFinite(price)?' · '+fmt(price)+' USD'+
+                    (pnl!==null?' · '+(pnl>0?'+':'')+fmt(pnl)+' USD':''):''
+                el.className='meta d-quote '+(pnl===null?'':sign(pnl))
+            }
+        }
+        for(const el of document.querySelectorAll('[data-d-equity="'+id+'"]'))el.textContent=fmt(equity)+' USD'
+        const stamp=live.length===row.open.length&&live.length ? Math.min(...live):null
+        for(const el of document.querySelectorAll('[data-d-clock="'+id+'"]')){
+            el.dataset.live=String(stamp!==null)
+            el.textContent=stamp!==null?tickClock.format(new Date(stamp)):row.open.length?(live.length?'Częściowa wycena na żywo':'Wycena 5 min'):''
+            el.title=stamp!==null?'Kursy Yahoo Finance':'Ostatnia kompletna świeca 5-minutowa'
+        }
+    }
+}
+function studyActivity(id, row, exposure, detailed=false) {
+    if(!row) return '<p class="meta">Czeka na dane.</p>'
+    const open=(row.open??[]).map(item=>({...item,status:'Otwarty'}))
+    const queued=(row.queued??[]).map(item=>({...item,status:item.side==='close'?'Wyjście oczekuje':'Wejście oczekuje'}))
+    const realized=(row.recent??[]).slice(0,detailed?3:1).map(item=>({...item,at:item.exitAt,status:'Zamknięty'}))
+    const list=[...open,...queued,...(detailed||!open.length&&!queued.length?realized:[])]
+    if(!list.length) return '<p class="meta">Gotówka</p>'
+    return list.map(item=>{
+        const action=item.side==='close'?'':item.side==='short'?' · short':' · long'
+        const price=Number.isFinite(item.price)?' · '+fmt(exposure)+' USD po '+fmt(item.price)+' USD':item.status==='Zamknięty'?' · '+fmt(item.pnl)+' USD':Number.isFinite(exposure)&&item.side!=='close'?' · '+fmt(exposure)+' USD':''
+        const stamp=item.at?' · '+localClock.format(new Date(item.at)):''
+        const reason=item.status==='Zamknięty'&&item.reason?' · '+item.reason:''
+        const signal=item.signal
+        const evidence=detailed&&signal?'<p class="meta">'+safe(pct(signal.relativeMove)+' względem '+signal.benchmark+
+            (Number.isFinite(signal.volumeRatio)?' · wolumen '+fmt(signal.volumeRatio)+'×':'')+
+            (signal.news?' · news '+(signal.news>0?'+':'')+signal.news:''))+
+            (signal.newsTitle?' · '+safe(signal.newsTitle):'')+'</p>':''
+        return '<p><b>'+safe(item.symbol+action)+'</b><span class="meta">'+safe(' · '+item.status+price+stamp+reason)+'</span>'+
+            (item.status==='Otwarty'?'<span class="meta d-quote" data-d-mark="'+id+':'+safe(item.symbol)+'"></span>':'')+'</p>'+evidence
+    }).join('')
+}
+function renderNewTrials(state) {
+    const a=state?.a, books=state?.books??{}
+    const rows=[['news','Newsy + rynek',books.news],['market','Tylko rynek',books.market]]
+    const aText=a ? (a.checks?.length ? a.checks.filter(row=>row.accepted).length+' spełnia filtr · '+a.checks.filter(row=>!row.accepted).length+' pominiętych dziś' :
+        a.signals.length+' sygnałów po sesji '+shortDate(a.last)) : 'Start od sesji 24.11'
+    const aEquity=fmt(a?.variant.equity??10000)+' USD'
+    const aCard=metric('Kapitał',aEquity,safe(aText))
+    $('studyAInline').innerHTML='<span class="mark soft">A2</span><span class="two"><b>A2 · Z filtrem otwarcia</b><span>'+safe(aText)+'</span></span><span class="val"><b>'+safe(aEquity)+'</b></span>'
+    const dCards=rows.map(([id,label,row])=>'<div class="stat"><span>'+safe(label)+'</span><b data-d-equity="'+id+'">'+
+        safe(row?fmt(row.equity)+' USD':'—')+'</b><span class="d-live-time" data-d-clock="'+id+'"></span></div>').join('')
+    $('studyAMetrics').innerHTML=aCard
+    $('studyDMetrics').innerHTML=dCards
+    $('studyDOverview').innerHTML=rows.map(([id,label,row])=>{
+        const activity=studyActivity(id,row,state?.exposure)
+        return '<div class="study-account"><span class="meta">'+safe(label)+'</span><strong data-d-equity="'+id+'">'+
+            safe(row?fmt(row.equity)+' USD':'—')+'</strong><small class="meta d-live-time" data-d-clock="'+id+'"></small>'+activity+'</div>'
+    }).join('')
+    const day=books.news?.at??books.market?.at
+    $('studyDStamp').textContent=day?'Świeca '+localClock.format(new Date(day)):'Czeka na pierwszą świecę'
+    const at=books.news?.at??books.market?.at
+
+    const checkRows=(a?.checks??[]).map(row=>safe(row.symbol+' · '+row.direction.toUpperCase()+' · '+fmt(row.open)+' USD · '+(row.accepted?'spełnia filtr':'pominięte przez filtr')))
+    const summaries=rows.map(([id,label,row])=>'<div class="study-activity"><h3>'+safe(label)+'</h3>'+studyActivity(id,row,state?.exposure,true)+'</div>')
+    $('studyAChecks').innerHTML=checkRows.map(line=>'<p class="meta">'+line+'</p>').join('')
+    $('studyPositions').innerHTML=summaries.join('')+(state?.error?'<p class="meta">'+safe(state.error)+'</p>':'')
+    $('studyNews').innerHTML=(state?.lastNews??[]).map(item=>'<p class="meta">'+link(item.url,item.title)+' · '+
+        safe(Object.entries(item.values).map(([symbol,score])=>symbol+' '+(score>0?'+':'')+score).join(' · ')||'brak jednoznacznej oceny')+
+        (item.reason?' · '+safe(item.reason):'')+'</p>').join('')||'<p class="meta">Czeka na ocenione wiadomości.</p>'
+    syncPriceSubscriptions()
+    markStudyLive()
+}
+function pollNewTrials(){
+    const script=document.createElement('script')
+    script.src='proby-d-panel.js?v='+Date.now()
+    script.onload=()=>{
+        const state=window.paperTrialsD
+        const version=JSON.stringify(state)
+        if(version!==studyVersion){studyVersion=version;renderNewTrials(state)}
+        script.remove()
+    }
+    script.onerror=()=>script.remove()
+    document.head.append(script)
+}
+renderNewTrials(null)
+pollNewTrials()
+setInterval(pollNewTrials,1000)
+setInterval(markStudyLive,1000)
+window.addEventListener('hashchange', route)
+if (!route()) showTab('przeglad', {hash: false})
+</script>
+</body></html>
