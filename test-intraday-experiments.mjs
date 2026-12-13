@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import {syntheticHistory} from './fixture-us.mjs'
 import { createIntradayEngine } from './intraday-engine.mjs'
 import { packOf, reconcile, scheduleDays, storeDecision, viewOf } from './portfel-intraday.mjs'
 import { traded } from './intraday-feed.mjs'
@@ -12,7 +12,7 @@ const calendar=scheduleDays('2027-02-02')
 const [seedDay,...days]=calendar
 const minute=60_000
 const at=(day,m)=>regularOpen(day)+m*minute
-const baselineHistory=JSON.parse(readFileSync(new URL('powtorki/2026-11-16-sol-xhigh-5m/odtworzenie/inputs.json',import.meta.url),'utf8')).data
+const baselineHistory=syntheticHistory()
 const assets=[...traded,'SPY','QQQ','SMH','^VIX','^VXN']
 const allQuotes=day=>Array.from({length:78},(_,i)=>({
     at:at(day,i*5),open:i?103:100,high:104,low:i?102:99,close:103,volume:1000

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portfel AI | Symulacja</title>
+<title>Silica · AI Paper Trader</title>
 <style>
 :root{color-scheme:dark;--bg:#050507;--bg-top:#18214d;--card:rgba(255,255,255,.06);--card-solid:#15161d;--tile:rgba(255,255,255,.075);--sub:rgba(255,255,255,.045);--line:rgba(255,255,255,.07);--ink:#f5f5f7;--dim:#8f91a2;--accent:#7b5cff;--accent-soft:rgba(123,92,255,.2);--accent-ink:#c3b5ff;--blue:#72aafa;--mint:#2fd492;--red:#ff6474;--yellow:#f6c14b;--side:88px;--gut:26px;--r:20px}
 *{box-sizing:border-box}
@@ -299,12 +299,110 @@ footer details{border:0}
     .market canvas {height:clamp(240px,min(12.6vw,34vh),360px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trial-record summary::after{transition:none}}
+:root{--bg:#0b0d10;--bg-top:#0b0d10;--card:#13161b;--card-solid:#13161b;--tile:#1e232b;--sub:#191d23;--line:#282d35;--dim:#989fab;--accent:#ff8c43;--accent-ink:#ffac70;--accent-soft:#38251a;--blue:#8daeff;--mint:#43d9a1;--red:#ff727c;--r:15px;--side:0px;--gut:clamp(16px,3.8vw,72px)}
+body{background:var(--bg);font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1600px;margin:0 auto;padding:0 var(--gut) 50px}
+.side{position:sticky;inset:0 auto auto;width:100%;height:68px;display:flex;flex-direction:row;align-items:center;padding:0 max(var(--gut),calc((100vw - 1600px)/2 + var(--gut)));gap:clamp(24px,4vw,86px);background:#0b0d10f5;border-bottom:1px solid var(--line);z-index:50}
+.brand{margin:0;width:auto;height:auto;display:flex;align-items:center;gap:9px;color:white;font-size:23px;font-weight:650;letter-spacing:-1px;background:none;text-decoration:none}
+.brand:before{display:none}.brand svg{width:32px;height:32px}
+.tabs{height:100%;padding:0;gap:clamp(16px,2.1vw,38px);flex-direction:row;width:auto;overflow:auto;scrollbar-width:none}
+.tabs button,.tabs button[aria-selected=true]{position:relative;display:flex;flex-direction:row;padding:0 1px;border-radius:0;font:500 14px "Segoe UI",sans-serif;min-width:max-content;white-space:nowrap;gap:7px;transition:color .18s}
+.tabs button[aria-selected=true]{color:white}
+.tabs button[aria-selected=true]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:#ff8c43;box-shadow:0 0 16px #f8843c90}
+.tabs button svg,.tabs button[aria-selected=true] svg,.tabs button:hover svg{width:16px;height:16px;stroke-width:1.55;border-radius:0;padding:0;background:none;color:inherit}
+.tabs button[aria-selected=true] svg{color:var(--accent)}
+.side-foot{display:flex;align-items:center;gap:14px;margin:0 0 0 auto;font-size:12px;white-space:nowrap}
+.sim{border:1px solid #67422a;color:#ffb77f;background:#281c14;border-radius:6px;padding:5px 10px;font-weight:600}
+#eastClock{font:12px Consolas,monospace}
+[role=tabpanel]:not(#p-przeglad){padding-top:26px}
+.card,.sil-tile,.sil-box{border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:none}
+.card h2{font-weight:600}.pill.accent{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px #704025}
+.sil-intro{isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:clamp(176px,14vw,220px);overflow:hidden}
+.sil-tag{display:flex;align-items:center;gap:10px;font:600 11px "Segoe UI",sans-serif;letter-spacing:2px;color:#ff9e59;text-transform:uppercase}
+.sil-tag:before{content:"";width:21px;height:2px;background:#fb8d45}
+.sil-intro h1{font-size:clamp(33px,3.35vw,54px);font-weight:600;letter-spacing:-.047em;line-height:1.15;margin:9px 0 13px}
+.sil-intro h1 span{color:#ff984f}
+.sil-date{display:flex;gap:12px;align-items:center;color:#aab1bb;font-size:13px}
+.sil-date i{height:4px;width:4px;border-radius:50%;background:#69707b}
+#die{height:100%;width:57%;position:absolute;right:0;top:0;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 87%,transparent)}
+#die svg{width:100%;height:100%}
+.sil-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sil-tile{padding:17px 19px;position:relative;overflow:hidden;background:linear-gradient(112deg,#171b21,#13161a)}
+.sil-kicker{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#f4f4f6;white-space:nowrap}
+.sil-kicker small{font-size:12px;color:var(--dim);font-weight:400;text-overflow:ellipsis;overflow:hidden}
+.sil-tile strong{display:block;font-size:clamp(21px,1.8vw,29px);line-height:1.2;font-weight:600;margin:9px 0 4px;letter-spacing:-.03em}
+.sil-tile .sil-spark{position:absolute;right:15px;bottom:12px;width:38%;height:52px}
+.sil-tile .sil-note{font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.sil-wallet{border-color:#493627;background:radial-gradient(ellipse at 100% 100%,#372418,transparent 75%),#181819}
+.sil-wallet svg{width:17px;color:var(--accent)}
+.sil-wallet strong small{font-weight:400;font-size:14px;color:var(--dim)}
+.sil-grid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(365px,1fr);gap:14px;margin-top:14px}
+.sil-box{padding:22px;min-width:0}
+.sil-flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sil-box h2{font-size:18px;font-weight:600;letter-spacing:-.4px}
+.sil-box .sil-mute,.sil-mute{font-size:12px;color:var(--dim)}
+.sil-picks{display:flex;gap:2px;border-radius:8px;padding:3px;background:#0d1014;border:1px solid #272b31}
+.sil-picks button{background:none;color:var(--dim);border:0;font-size:12px;font-weight:600;padding:6px 11px;border-radius:6px;cursor:pointer}
+.sil-picks button[aria-pressed=true]{color:#ffb378;background:#39261a}
+.sil-picks button:hover{color:white}
+#silSymbol{display:flex;align-items:center;gap:11px}
+.sil-monogram{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--shade);color:var(--tone);font:bold 14px "Segoe UI",sans-serif;letter-spacing:-.7px;flex-shrink:0}
+#silPrice{font-size:32px;font-weight:600;letter-spacing:-1.3px;display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:14px 0 5px}
+#silPrice span{font-size:14px;font-weight:500;letter-spacing:0}
+#silPrice small{font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0}
+#silPlot{position:relative;height:clamp(244px,20vw,335px);margin-top:9px;touch-action:pan-y}
+#silPlot svg{width:100%;height:100%;overflow:visible}
+#silTip{position:absolute;pointer-events:none;top:4px;border:1px solid #484e56;padding:9px 11px;background:#0d1014f5;box-shadow:0 3px 18px #0006;border-radius:9px;line-height:1.7;font-size:12px}
+#silLegend{display:flex;gap:18px;align-items:center;font-size:12px;color:#c3c6ce}
+#silLegend b{font-weight:600;color:white;margin-left:4px}
+#silLegend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px}
+#silWatch{padding:21px 19px}
+#silWatch .sil-mute{margin:4px 0 13px}
+.sil-row{display:grid;grid-template-columns:minmax(84px,1fr) 24% minmax(58px,.8fr) minmax(62px,.7fr);width:100%;gap:8px;align-items:center;text-align:right;font-size:13px;font-weight:500}
+button.sil-row{border:1px solid transparent;cursor:pointer;color:var(--ink);background:none;height:clamp(48px,3.85vw,63px);border-radius:9px;padding:0 9px;transition:background .16s}
+button.sil-row:hover{background:#1b2026}
+button.sil-row[aria-pressed=true]{background:#2b211b;border-color:#674229}
+.sil-row .sil-monogram{width:26px;height:26px;font-size:11px;border-radius:7px}
+.sil-row .sil-name{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.1px}
+.sil-row svg{width:100%;height:30px}
+.sil-labels{font-size:11px;font-weight:450;color:#969fac;padding:4px 9px 10px}
+.sil-labels span:first-child{text-align:left}
+.sil-flow{padding-top:15px;border-top:1px solid var(--line);margin-top:12px;font-size:12px}
+.sil-flow div{display:flex;gap:4px;margin-top:10px}
+.sil-flow i{height:5px;flex:1;background:#363a43;border-radius:5px}
+.sil-map{margin:14px 0;padding:21px}
+.sil-map table{width:100%}.sil-map td,.sil-map th{padding:12px 10px}
+.sil-map .card-header{margin-bottom:5px}
+.sil-map select{border-radius:8px}
+.ov-status{border-radius:var(--r);padding:14px 20px}
+.ov-status .state-word{font-size:18px}
+.ov-status[data-state]{background:#16191f}
+@media(max-width:1120px){.side{gap:25px}.tabs{gap:19px}.tabs button svg{display:none}#eastClock{display:none}.sil-grid{grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr)}.sil-box,#silWatch{padding:16px}.sil-row{gap:5px}.sil-row .sil-name{gap:6px}.sil-tile{padding:15px}.sil-picks button{padding:6px 8px}}
+@media(max-width:900px){.sil-grid{grid-template-columns:100%}.sil-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sil-intro h1{font-size:33px}.side{gap:18px}.tabs{gap:14px}.side-foot{display:none}.sil-row svg{max-width:155px}.sil-tile .sil-spark{width:34%}}
+@media(max-width:720px){.side{height:auto;flex-wrap:wrap;gap:3px;padding-top:10px}.brand{font-size:19px}.brand svg{width:26px;height:26px}.side-foot{display:flex;font-size:10px}.sim{padding:4px 7px}#eastClock{display:inline}.tabs{order:3;flex:0 0 100%;height:40px;gap:22px}.tabs button{font-size:13px}.sil-intro{height:146px}.sil-intro h1{font-size:clamp(24px,5.8vw,32px);max-width:75%}#die{width:48%;right:-10%;opacity:.66}.sil-tag{font-size:9px;letter-spacing:1.5px}.sil-date{font-size:11px;gap:6px}.sil-kpis,.sil-grid{gap:9px}.sil-tile{padding:12px}.sil-kicker{gap:5px;font-size:12px}.sil-kicker small{font-size:10px}.sil-tile .sil-spark{height:29px;bottom:9px;right:9px}.sil-tile strong{font-size:20px}.sil-tile .sil-note{font-size:11px}.sil-box h2{font-size:16px}.sil-monogram{width:31px;height:31px}#silPrice{font-size:27px}#silSymbol{gap:7px}#silSymbol .sil-mute{display:none}.sil-picks button{font-size:11px;padding:6px 7px}.sil-map{padding:14px}#silPlot{height:221px}.sil-flow{padding-top:12px}.sil-map .card-header{gap:10px}.sil-labels{font-size:10px}.sil-row{font-size:12px;grid-template-columns:minmax(73px,1fr) 21% minmax(48px,.8fr) minmax(54px,.7fr)}.sil-row .sil-name{gap:5px}#silLegend{font-size:11px;gap:12px}}
+@media(max-width:400px){.sil-tile .sil-spark{width:29%}.sil-tile .sil-note{font-size:10px}.sil-picks button{padding:5px}.sil-row .sil-monogram{display:none}#silWatch,.sil-box{padding:13px}}
+html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
+.table-wrap{max-width:100%;overflow-x:auto}
+#die{mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 87%,transparent),linear-gradient(0deg,transparent,black 13%,black 87%,transparent);mask-composite:intersect}
+.sil-summary{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:var(--dim)}
+.sil-summary strong{display:block;color:var(--ink);font-weight:550;margin-top:3px;font-size:16px}
+#silTip i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:2px}
+#silTip b{margin-left:7px}
+.sil-map .sil-heat{display:flex;gap:6px;min-height:55px;margin:17px 0 11px}
+.sil-heat div{flex:1;min-width:0;display:grid;place-items:center;gap:2px;font-size:12px;padding:8px 0;border-radius:7px}
+.sil-heat small{font-size:11px}
+.sil-heat b{font-weight:600}
+.sil-row .sil-name,.sil-tile .sil-kicker,.sil-tile .sil-note{line-height:1.35}
+@media(max-width:900px){.sil-map .sil-heat{display:grid;grid-template-columns:repeat(4,1fr)}.sil-heat div{font-size:11px}}
+@media(max-width:720px){.sil-summary{font-size:10px}.sil-summary strong{font-size:13px}.ov-status .state-word{white-space:normal}.grid>.card,.card{overflow-x:auto}.sil-map{overflow:visible}.sil-intro h1{letter-spacing:-.05em}.tabs{gap:16px}.tabs button{font-size:12px}#die{right:-7%;opacity:.75}.sil-date{font-size:10px}.ov{min-width:0}.sil-kicker{overflow:hidden}.tabs button:focus-visible{outline-offset:-3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
 </style>
 </head>
 <body>
 <nav class="side" aria-label="Nawigacja">
-<a class="brand" href="#p-przeglad" aria-label="Portfel AI · Przegląd"></a>
-<div class="tabs" role="tablist" aria-label="Sekcje panelu" aria-orientation="vertical">
+<a class="brand" href="#p-przeglad" aria-label="Portfel AI · Przegląd"><svg viewBox="0 0 34 32" fill="#ff954a"><path d="M10 2H33L28 9H5Z M6 12H29L24 19H1Z M10 22H33L28 29H5Z"/></svg>Silica</a>
+<div class="tabs" role="tablist" aria-label="Sekcje panelu" aria-orientation="horizontal">
 <button type="button" role="tab" id="t-przeglad" aria-controls="p-przeglad" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg>Przegląd</button>
 <button type="button" role="tab" id="t-portfel" aria-controls="p-portfel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="12" rx="2"/><path d="M6.5 5V3.5h7V5m-11 6h15m-9 0v2h3v-2"/></svg>Portfel AI</button>
 <button type="button" role="tab" id="t-rynek" aria-controls="p-rynek" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15l5-5 3 3 7-8"/><path d="M13 5h4v4"/></svg>Rynek</button>
@@ -313,13 +411,40 @@ footer details{border:0}
 <button type="button" role="tab" id="t-newsy" aria-controls="p-newsy" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/></svg>Newsy</button>
 <button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg>Opcje i X</button>
 </div>
-<span class="side-foot">Symulacja<br>USD</span>
+<span class="side-foot"><span id="eastClock"></span><span class="sim">Symulacja</span></span>
 </nav>
 <main>
 
 <!-- Przegląd: status, wyniki prób, rynek, postęp, okazje -->
 <section id="p-przeglad" role="tabpanel" aria-labelledby="t-przeglad" tabindex="0">
 <h1 class="page-title" hidden>Przegląd</h1>
+<header class="sil-intro">
+<div id="die" aria-hidden="true"></div>
+<div class="sil-tag">Rynek USA</div>
+<h1>Półprzewodniki <span>AI</span></h1>
+<div class="sil-date" id="silDate"></div>
+</header>
+<div id="silKpi" class="sil-kpis"></div>
+<div class="sil-grid">
+<section class="sil-box">
+<div class="sil-flex"><div id="silSymbol"></div><div class="sil-picks" id="silPicks" aria-label="Zakres wykresu"><button data-n="5">1T</button><button data-n="21">1M</button><button data-n="63">3M</button><button data-n="126">6M</button><button data-n="252">1R</button></div></div>
+<div id="silPrice"></div>
+<div id="silLegend"></div>
+<div id="silPlot" tabindex="0" aria-label="Zmiana procentowa od początku okresu. Użyj strzałek."></div><div id="silSummary" class="sil-summary"></div>
+</section>
+<section id="silWatch" class="sil-box">
+<div class="sil-flex"><h2>Spółki sektora</h2><span class="sil-mute">USD</span></div>
+<div class="sil-mute">Wybierz spółkę, aby porównać ją z SMH</div>
+<div class="sil-row sil-labels"><span>Symbol</span><span>1 mies.</span><span>Kurs</span><span>Sesja</span></div>
+<div id="silRows"></div>
+<div class="sil-flow" id="silBreadth"></div>
+</section>
+</div>
+<section class="card sil-map" aria-label="USA · półprzewodniki">
+<div class="card-header"><div><h2>Mapa siły względnej</h2><small class="meta" id="usAge"></small></div>
+<select id="usFilter" aria-label="Grupa spółek"><option value="SMH">Półprzewodniki</option><option value="QQQ">Chmura i platformy</option><option value="SPY">Energia i chłodzenie</option><option value="">Wszystkie</option></select></div>
+<div id="silHeat" class="sil-heat" aria-label="Różnica wobec benchmarku w punktach procentowych"></div><div id="usTable"></div>
+</section>
 <div class="ov">
 <section class="card ov-status" id="status" data-state="" aria-label="Stan systemu" role="status">
 <div class="state"><span class="state-dot" aria-hidden="true"></span><div><span class="state-word" id="stateWord">—</span><span class="state-reason" id="stateReason" hidden></span></div></div>
@@ -485,6 +610,7 @@ footer details{border:0}
 <!-- Opcje i X -->
 <section id="p-obserwowane" role="tabpanel" aria-labelledby="t-obserwowane" tabindex="0" hidden>
 <h1 class="page-title">Opcje i X</h1>
+<section class="card"><div class="card-header"><h2>Opcje USA · transakcje i gamma</h2><small class="meta">Massive · próbka, do 30 dni do wygaśnięcia</small></div><div id="usChain"></div></section>
 <section class="card" id="opcje" aria-labelledby="optionTitle">
 <div class="card-header"><div><h2 id="optionTitle">Alerty opcyjne i komentarze</h2><small class="meta" id="optionReadAt">Źródło X · wykonania wymagają potwierdzenia giełdowego</small></div>
 <select id="optionSymbol" aria-label="Filtruj alerty opcyjne według spółki"><option value="">Wszystkie spółki</option></select></div>
@@ -513,7 +639,7 @@ if(d.solPaused){
     $('trials-detail-title').textContent='A i C · Bieżące pozycje'
 }
 const quotes = d.market ?? {}
-const colors = ['#b7a6ff','#75b2fc','#57e2b6','#f5bd78','#ef91cf']
+const colors = ['#ff9953','#75b2fc','#57e2b6','#f5bd78','#ef91cf']
 // Kolory i krótkie nazwy prób (te same na Przeglądzie i w zakładce Próby).
 const variantStyle = {
     rule: {label:'A · Reguła', mark:'A', color:'#75b2fc'},
@@ -891,14 +1017,169 @@ const nyTime = new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour
 const plDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'})
 const plClock = new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'})
 const nextDay = day => new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10)
-const isWeekday = day => { const g = new Date(day+'T12:00:00Z').getUTCDay(); return g !== 0 && g !== 6 }
+const isWeekday = day => { const g = new Date(day+'T12:00:00Z').getUTCDay(); return g !== 0 && g !== 6 && !d.usCalendar.closed.includes(day) }
 function nextSession(day) { let next = nextDay(day); while (!isWeekday(next)) next = nextDay(next); return next }
 function regularOpen(day) {
     const noon = Date.parse(day+'T12:00:00Z')
     const [hour,minute] = nyTime.format(noon).split(':').map(Number)
     return noon + (9*60+30-hour*60-minute)*60_000
 }
-const sessionCutoff = now => nyTime.format(now) >= '17:00' ? nyDate.format(now) : nyDate.format(new Date(+now-86_400_000))
+function sessionCutoff(now){
+    let day=nyDate.format(now)
+    const previous=x=>new Date(Date.parse(x+'T12:00Z')-86400000).toISOString().slice(0,10)
+    if(+now<regularOpen(day)+(d.usCalendar.early.includes(day)?270:450)*60000) day=previous(day)
+    while(!isWeekday(day)) day=previous(day)
+    return day
+}
+// Ilustracja wektorowa układu scalonego. Ścieżki są dekoracyjne.
+function drawDie(){
+    let traces='',pins='',gates=''
+    for(let i=0;i<18;i++){
+        const a=i*6-51, x=103+(i*19)%72, l=x+90+(i*43)%162, y=a+((i%3)-1)*24
+        traces+='<path d="M66 '+a+' H'+x+' l'+Math.abs(y-a)+' '+(y-a)+' H'+l+'" fill="none" stroke="'+(i%4?'#b66235':'#ffb064')+'" stroke-width="'+(i%4?.8:1.55)+'" opacity="'+(i%4?.53:.9)+'"/><circle cx="'+l+'" cy="'+y+'" r="2" fill="#ff9851"/>'
+        pins+='<rect x="70" y="'+(a*1.25-1.6)+'" width="13" height="3.3" rx=".7" fill="url(#pin)"/>'
+    }
+    for(let x=0;x<9;x++) for(let y=0;y<9;y++){
+        const lit=(x*21+y*17+x*y)%11
+        gates+='<rect x="'+(x*11-49)+'" y="'+(y*11-49)+'" width="9.4" height="9.4" fill="rgb('+(80+lit*15)+','+(38+lit*6)+',22)" stroke="#ffac59" stroke-opacity=".48" stroke-width=".5"/>'
+    }
+    const four=s=>[0,90,180,270].map(a=>'<g transform="rotate('+a+')">'+s+'</g>').join('')
+    const block=(w,z,h,top,edge)=>'<g transform="translate(0 '+z+')"><path d="M-'+w+' 0L0 '+w*.51+' '+w+' 0v'+h+'L0 '+(w*.51+h)+' -'+w+' '+h+'Z" fill="'+edge+'" stroke="#8b4626" stroke-width=".65"/><path d="M-'+w+' 0L0 '+w*.51+' '+w+' 0 0 -'+w*.51+'Z" fill="'+top+'" stroke="#ff9d53" stroke-width=".9"/></g>'
+    $('die').innerHTML=`<svg viewBox="0 0 650 200" preserveAspectRatio="xMidYMid slice">
+    <defs><radialGradient id="silLight"><stop stop-color="#ff761b" stop-opacity=".43"/><stop offset="1" stop-color="#e65709" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pin"><stop stop-color="#9f4821"/><stop offset=".5" stop-color="#ffcf88"/><stop offset="1" stop-color="#944123"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#804126"/><stop offset=".44" stop-color="#251914"/><stop offset=".74" stop-color="#4c2b1d"/><stop offset="1" stop-color="#131317"/></linearGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#a5684d" opacity=".42"/></pattern>
+    <filter id="silGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <rect width="650" height="200" fill="url(#dots)"/>
+    <g transform="translate(370 98) scale(.91)">
+    <ellipse rx="290" ry="138" fill="url(#silLight)"/>
+    <g transform="matrix(.92 .47 -.92 .47 0 19)">${four(traces)}</g>
+    ${block(145,10,8,'#281e1a','#1a1514')}
+    <g transform="matrix(.92 .47 -.92 .47 0 9)">${four(pins)}</g>
+    ${block(129,2,7,'url(#metal)','#2e1a13')}
+    ${block(124,-2,4,'#29170c','#ff8d36')}
+    <path d="M-124 0L0 63 124 0" fill="none" stroke="#ff6300" stroke-width="7" filter="url(#silGlow)"/>
+    ${block(124,-12,10,'url(#metal)','#291a12')}
+    <g transform="matrix(.92 .47 -.92 .47 0 -12)">${four(pins.replaceAll('x="70"','x="53"'))}</g>
+    ${block(97,-20,8,'#211912','#d7752c')}
+    <g transform="matrix(.92 .47 -.92 .47 0 -21)">${gates}</g>
+    ${block(56,-27,6,'#251813','#f48435')}
+    <path d="M-55 -27L0 1 55 -27 0 -55Z" fill="none" stroke="#ff9139" filter="url(#silGlow)" stroke-width="4"/>
+    <g transform="matrix(.94 .48 -.94 .48 0 -27)" fill="#ffb365">${[0,1,2].map(i=>'<path transform="translate(0 '+(-12+i*9)+')" d="M-16 0H16L11 6H-21Z"/>').join('')}</g>
+    </g></svg>`
+}
+drawDie()
+function startSilica(){
+    const chips=d.usBoard.rows.filter(x=>x.benchmark==='SMH')
+    const names={NVDA:['NVIDIA','#a8e650','NV'],AMD:['Advanced Micro Devices','#ff826e','A'],MU:['Micron Technology','#6eacff','μ'],AVGO:['Broadcom','#ff687c','B'],MRVL:['Marvell Technology','#c197ff','M'],SNDK:['Sandisk','#ff8050','S'],INTC:['Intel','#5ac8ff','i']}
+    const valid=s=>quotes[s]?.date===d.usBoard.date&&Number.isFinite(quotes[s]?.close)
+    const series=s=>valid(s)?(quotes[s].series??[]).filter(([date,v])=>date<=d.usBoard.date&&v>0):[]
+    let active=chips.find(x=>valid(x.symbol))?.symbol??'NVDA', period=63
+    const badge=s=>'<div class="sil-monogram" style="--shade:'+names[s][1]+'1d;--tone:'+names[s][1]+'">'+names[s][2]+'</div>'
+    const percentage=n=>Number.isFinite(n)?'<span class="'+sign(n)+'">'+pct(n)+'</span>':'—'
+    const rangeFmt=new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'short',timeZone:'UTC'})
+    const dateFmt=new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+    const dt=(s,f=rangeFmt)=>s?f.format(new Date(s+'T12:00Z')):'—'
+    const date=d.usBoard.date
+    $('silDate').innerHTML=dt(date,dateFmt)+'<i></i>'+(date===sessionCutoff(new Date())?'Dane na zamknięcie':'Dane archiwalne')+'<i></i>USD'
+    function clockET(){ $('eastClock').textContent=nyTime.format(new Date())+' ET' }
+    clockET(); setInterval(clockET,15000)
+    function sparkline(s,w=110,h=40){
+        const ys=series(s).slice(-22).map(a=>a[1])
+        if(ys.length<2)return '<span>—</span>'
+        const lo=Math.min(...ys),hi=Math.max(...ys)
+        const c=ys.at(-1)>=ys[0]?'#51d9aa':'#fc727c'
+        const path=ys.map((y,i)=>(i?'L':'M')+(w*i/(ys.length-1)).toFixed(2)+' '+(4+(h-9)*(hi-y)/(hi-lo||1)).toFixed(2)).join('')
+        return `<svg class="sil-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp${s}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".26"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${path} V${h}H0Z" fill="url(#sp${s})"/><path d="${path}" fill="none" stroke="${c}" stroke-width="1.55" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+    }
+    const p=d.livePortfolio
+    const wallet='<div class="sil-tile sil-wallet"><div class="sil-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M4 7V5l13-3v4m4 5h-6v5h6"/></svg>Portfel AI</div><strong>'+fmt(p?.equity)+' <small>USD</small></strong><div class="sil-note" style="color:var(--accent-ink)">'+(d.solPaused?'Symulacja wstrzymana':p?'Stan z '+safe(time(p.updatedAt)):'Brak zapisu')+'</div></div>'
+    $('silKpi').innerHTML=wallet+[['SMH','Półprzewodniki'],['QQQ','Nasdaq 100'],['SPY','S&P 500']].map(([s,name])=>'<div class="sil-tile" title="Wykres z ostatniego miesiąca. Zmiana za ostatnią sesję."><div class="sil-kicker">'+s+'<small>'+name+'</small></div><strong>'+fmt(valid(s)?quotes[s].close:null)+'</strong><div class="sil-note">'+percentage(valid(s)?quotes[s].day:null)+'</div>'+sparkline(s)+'</div>').join('')
+    $('silBreadth').innerHTML='<span class="sil-flex"><span>Silniejsze od SMH</span><b>'+d.usBoard.above+' / '+d.usBoard.covered+'</b></span><div>'+chips.map(r=>'<i title="'+r.symbol+'" style="background:'+(r.relative==null?'#343942':r.relative>0?'var(--mint)':r.relative<0?'var(--red)':'#868b97')+'"></i>').join('')+'</div>'
+    $('silRows').innerHTML=chips.map(({symbol:s})=>'<button class="sil-row" data-id="'+s+'"><span class="sil-name">'+badge(s)+s+'</span>'+sparkline(s,78,28)+'<span>'+fmt(valid(s)?quotes[s].close:null)+'</span>'+percentage(valid(s)?quotes[s].day:null)+'</button>').join('')
+    const plot=$('silPlot')
+    function chart(){
+        if(!plot.clientWidth)return
+        for(const b of $('silRows').children)b.setAttribute('aria-pressed',String(b.dataset.id===active))
+        for(const b of $('silPicks').children)b.setAttribute('aria-pressed',String(+b.dataset.n===period))
+        $('silSymbol').innerHTML=badge(active)+'<div><h2>'+active+'</h2><div class="sil-mute">'+safe(names[active][0])+'</div></div>'
+        const q=valid(active)?quotes[active]:null
+        $('silPrice').innerHTML=fmt(q?.close)+'<small>USD</small>'+percentage(q?.day)+'<small>sesja</small>'
+        const ref=new Map(series('SMH'))
+        const pairs=series(active).filter(([dt])=>ref.has(dt)).slice(-period-1)
+        $('silLegend').innerHTML=''
+        plot.onpointermove=plot.onpointerdown=plot.onpointerleave=plot.onblur=plot.onkeydown=null
+        $('silSummary').innerHTML=''
+        if(pairs.length<2){plot.textContent='Brak wspólnych sesji z SMH.';return}
+        const points=pairs.map(([date,price])=>[date,price/pairs[0][1]-1,ref.get(date)/ref.get(pairs[0][0])-1])
+        const prices=pairs.map(r=>r[1])
+        const summary=(label,value)=>'<div>'+label+'<strong>'+value+'</strong></div>'
+        $('silSummary').innerHTML=summary('Min. zamknięcia',fmt(Math.min(...prices)))+summary('Maks. zamknięcia',fmt(Math.max(...prices)))+summary('Względem SMH',fmt(100*(points.at(-1)[1]-points.at(-1)[2]))+' pp')
+        const orange='#ff984f',blue='#89afff'
+        const legend=(s,c,n)=>'<span><i style="background:'+c+'"></i>'+s+'<b>'+pct(n)+'</b></span>'
+        $('silLegend').innerHTML=legend(active,orange,points.at(-1)[1])+legend('SMH',blue,points.at(-1)[2])+'<span class="sil-mute">'+(points.length-1)+' sesji</span>'
+        const w=plot.clientWidth,h=plot.clientHeight, width=w-58, height=h-42
+        const values=points.flatMap(r=>r.slice(1)),low=Math.min(...values),high=Math.max(...values)
+        const delta=Math.max((high-low)/4,.001),pow=10**Math.floor(Math.log10(delta))
+        const unit=([1,1.5,2,2.5,3,4,5,6,8,10].find(a=>a*pow>=delta)??10)*pow
+        const lo=Math.floor(low/unit)*unit,hi=Math.ceil(high/unit)*unit||(!low?unit:0)
+        const x=i=>4+width*i/(points.length-1),y=v=>10+height*(hi-v)/(hi-lo)
+        const line=j=>points.map((row,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(row[j]).toFixed(1)).join('')
+        let grid=''
+        for(let v=lo;v<hi+.5*unit;v+=unit){
+            const yy=y(v),label=+(100*v).toFixed(2)
+            grid+='<path d="M4 '+yy+'h'+width+'" stroke="'+(label?'#2a2f36':'#51565e')+'" stroke-dasharray="3 4"/><text x="'+(w-1)+'" y="'+(yy+4)+'" text-anchor="end">'+label+'%</text>'
+        }
+        const count=Math.min(w<500?3:6,points.length)
+        for(let i=0;i<count;i++){
+            const k=Math.round(i*(points.length-1)/(count-1))
+            grid+='<text x="'+x(k)+'" y="'+(h-5)+'" text-anchor="'+(i===0?'start':i===count-1?'end':'middle')+'">'+dt(points[k][0])+'</text>'
+        }
+        const end=x(points.length-1), last=y(points.at(-1)[1])
+        plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#979fab" font-size="11.5"><defs><linearGradient id="silShade" x2="0" y2="1"><stop stop-color="${orange}" stop-opacity=".24"/><stop offset="1" stop-color="${orange}" stop-opacity=".008"/></linearGradient></defs>${grid}<path d="${line(1)}V${height+10}H4Z" fill="url(#silShade)"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${line(2)}" stroke="${blue}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${line(1)}" stroke="${orange}" stroke-width="2.6"/></g><circle cx="${end}" cy="${last}" r="8" fill="${orange}" opacity=".18"/><circle cx="${end}" cy="${last}" r="4" fill="${orange}"/><g id="silAim"></g></svg><div id="silTip" hidden></div>`
+        let index=points.length-1
+        function peek(i){
+            index=Math.min(points.length-1,Math.max(0,i))
+            const [date,a,b]=points[index],xx=x(index),tip=$('silTip')
+            $('silAim').innerHTML=`<path d="M${xx} 6V${height+12}" stroke="#b2b7c1" stroke-dasharray="3 3"/><circle cx="${xx}" cy="${y(a)}" r="4" fill="${orange}"/><circle cx="${xx}" cy="${y(b)}" r="4" fill="${blue}"/>`
+            tip.hidden=false;tip.innerHTML=dt(date,dateFmt)+'<br>'+legend(active,orange,a)+'<br>'+legend('SMH',blue,b)
+            tip.style.left=Math.max(0,xx+tip.offsetWidth+15>w?xx-tip.offsetWidth-12:xx+12)+'px'
+        }
+        plot.onpointermove=e=>peek(Math.round((e.clientX-plot.getBoundingClientRect().left-4)/width*(points.length-1)))
+        plot.onpointerdown=plot.onpointermove
+        plot.onpointerleave=plot.onblur=()=>{$('silAim').innerHTML='';$('silTip').hidden=true}
+        plot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();peek(index+(e.key==='ArrowRight'?1:-1))}}
+    }
+    for(const b of $('silRows').children)b.onclick=()=>{active=b.dataset.id;chart()}
+    for(const b of $('silPicks').children)b.onclick=()=>{period=+b.dataset.n;chart()}
+    new ResizeObserver(chart).observe(plot)
+    chart()
+}
+startSilica()
+function drawUSA(){
+    const b=d.usBoard, group=$('usFilter').value
+    const age=b.date===sessionCutoff(new Date())?'ostatnia pełna sesja':'dane archiwalne'
+    $('usAge').textContent=b.date+' · '+age+' · '+b.above+' z '+b.covered+' powyżej SMH · pokrycie '+b.covered+'/'+b.total
+    const rows=b.rows.filter(r=>!group||r.benchmark===group).sort((a,b)=>(b.relative??-Infinity)-(a.relative??-Infinity))
+    $('silHeat').innerHTML=rows.map(r=>{
+        const c=r.relative>0?'42,200,146':r.relative<0?'247,92,102':'135,141,152'
+        const strength=.09+Math.min(.36,Math.abs(r.relative??0)*.085)
+        return '<div style="background:rgba('+c+','+strength+')" title="'+safe(r.segment)+' · '+safe(r.benchmark)+'"><b>'+safe(r.symbol)+'</b><small>'+(r.relative===null?'—':(r.relative>0?'+':'')+fmt(r.relative)+' pp')+'</small></div>'
+    }).join('')
+    $('usTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Spółka</th><th>Segment</th><th>Sesja</th><th>Odniesienie</th><th>Różnica (pp)</th><th>Wolumen wzgl.</th></tr></thead><tbody>'+
+        rows.map(r=>'<tr>'+td('<strong>'+safe(r.symbol)+'</strong>')+td(safe(r.segment))+td(r.change==null?'—':pct(r.change/100),sign(r.change))+td(safe(r.benchmark))+
+            td(fmt(r.relative),sign(r.relative))+td(r.volume==null?'—':fmt(r.volume)+'×')+'</tr>').join('')+'</tbody></table></div>'
+    $('usChain').innerHTML=d.usOptions.map(o=>'<details open><summary>'+safe(o.symbol)+' · '+safe(time(o.receivedAt))+' · '+(o.fresh&&Date.now()-o.spotAt<=300000?'ostatnie 5 min':'archiwum')+'</summary>'+
+        '<p>'+o.sampled+' aktywnych kontraktów w próbce · '+o.contracts+' w łańcuchu · '+o.prints.length+' transakcji od 100 tys. USD'+(o.truncated?' · niepełna próbka':'')+' · błędy kwotowań '+o.quoteErrors+'</p>'+
+        '<p class="meta">Gamma brutto w USD przy ruchu 1%. Kierunek pozycji dealerów nieznany.</p>'+
+        (o.levels.map(l=>'<div>'+fmt(l.strike)+' USD <meter min="0" max="'+Number(o.levels[0].gross)+'" value="'+Number(l.gross)+'"></meter> '+fmt(l.gross)+'</div>').join('')||'Brak danych gamma')+
+        list(o.prints.slice(0,12).map(t=>safe(t.contract)+' · '+fmt(t.premium)+' USD · '+safe(t.side)+' · '+safe(time(t.at))))+'</details>').join('')||
+        '<p class="meta">Brak próbki opcji. W sesji użyj <code>node papier.mjs usa pobierz NVDA</code> i odśwież panel. Wymagany dostęp Massive.</p>'
+}
+$('usFilter').onchange=drawUSA
+drawUSA()
+setInterval(drawUSA,60000)
 function marketIsFresh(cutoff, now) {
     if (!cutoff) return false
     const current = sessionCutoff(now)
@@ -965,7 +1246,7 @@ function renderStatus() {
     if (d.cutoff && !marketIsFresh(d.cutoff, now)) warn.push('Odświeżenie sprzed ostatniego zamknięcia')
     const state = bad.length ? 'bad' : warn.length ? 'warn' : 'ok'
     $('status').dataset.state = state
-    $('stateWord').textContent = {bad:'Nie działa', warn:'Uwaga', ok:'Działa'}[state]
+    $('stateWord').textContent = {bad:'Sprawdź dane', warn:'Uwaga', ok:'Działa'}[state]
     const reason = [...bad, ...warn].join(' · ')
     $('stateReason').hidden = state === 'ok'
     $('stateReason').textContent = state === 'ok' ? '' : reason

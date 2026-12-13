@@ -8,7 +8,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { borrowFraction, fillPrice } from './kierunek.mjs'
-import { isWeekday, nextDay, nyDate, regularClose, regularOpen } from './sesje.mjs'
+import { isUsSession, nextDay, nyDate, regularClose, regularOpen } from './sesje.mjs'
 
 // ---------- protokół (stałe sędziego; zmiana = zmiana hasha arena.mjs) ----------
 export const protocol = Object.freeze({
@@ -42,7 +42,7 @@ const round = (value, digits = 3) => Number.isFinite(value) ? Number(value.toFix
 const sum = values => values.reduce((total, value) => total + value, 0)
 const sessionDay = ms => nyDate.format(new Date(ms))
 const stamp = () => new Date().toISOString()
-const basicCalendar = { openDay: isWeekday, closeSession: regularClose }
+const basicCalendar = { openDay: isUsSession, closeSession: regularClose }
 
 function marketDays(first, last, openDay) {
     const days = []

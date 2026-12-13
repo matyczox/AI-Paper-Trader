@@ -1,3 +1,6 @@
+import {snapshots, latest} from './opcje-usa.mjs'
+import {research, dailyBoard} from './usa.mjs'
+import {usCalendar} from './sesje.mjs'
 import { execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync, renameSync, rmSync, openSync, closeSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
@@ -20,7 +23,7 @@ import { startRun, endRun, logEvent, logSource, sourceOf, errorText, trialEvents
 
 const cashAtStart = 10_000
 const cost = trialFee
-const researchSymbols = ['MU', 'SNDK', 'NBIS', 'META', 'MSFT']
+const researchSymbols = research
 const stocks = trialSymbols
 const observedStocks = [...new Set([...stocks, ...Object.keys(companies)])]
 const tickers = ['SPY', 'QQQ', 'SMH', kospiSymbol, ...observedStocks]
@@ -448,7 +451,7 @@ function renderPanel(snapshot = json(path('rynek.json'))) {
         }
     } catch {}
     const solPaused = existsSync(path('sol-wstrzymany.json'))
-    const data = { ...market, solPaused, livePortfolio: live, arena: arenaPanelView(path('.')), trials: trialView(market.trials),
+    const data = { ...market, usCalendar, usOptions:latest(snapshots(),Date.now()), usBoard:dailyBoard(market.market,market.cutoff), solPaused, livePortfolio: live, arena: arenaPanelView(path('.')), trials: trialView(market.trials),
         retailTrial, retailObservation, retailReadAt: retailReadAt.toISOString() }
     const template = readFileSync(path('widok.html'), 'utf8')
     const revision=createHash('sha256').update(template)
@@ -539,6 +542,10 @@ async function refresh(now, editTrials) {
 
 async function main() {
     const [command = 'pomoc', inputFile, ...extra] = process.argv.slice(2)
+    if (command === 'usa') {
+        const {usaCommand}=await import('./opcje-usa.mjs')
+        return usaCommand(process.argv.slice(3),path)
+    }
     if (command === 'arena') {
         if (inputFile === 'detal') {
             const { retailArenaCommand } = await import('./detal-arena.mjs')

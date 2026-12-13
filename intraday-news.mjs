@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { download } from './papier.mjs'
-import { isWeekday, nextDay, nyDate } from './sesje.mjs'
+import { isUsSession, nextDay, nyDate } from './sesje.mjs'
 import { upcoming } from './raport.mjs'
 
 const dayMs=86_400_000
@@ -65,7 +65,7 @@ export async function loadEarningsCalendar(now, symbols, {load=download,days=21}
     const through=iso(Date.parse(today+'T12:00Z')+days*dayMs).slice(0,10)
     const set=new Set(symbols)
     const dateList=[]
-    for(let date=today;date<=through;date=nextDay(date)) if(isWeekday(date)) dateList.push(date)
+    for(let date=today;date<=through;date=nextDay(date)) if(isUsSession(date)) dateList.push(date)
     const observedAt=now.toISOString()
     const rows=[], failed=new Set()
     async function pull(date) {

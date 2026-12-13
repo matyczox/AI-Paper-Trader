@@ -1,10 +1,9 @@
+import {coverage} from './usa.mjs'
 import { companies, kospiSymbol } from './obserwacja.mjs'
 import { nyDate, regularClose, regularOpen, seoulClose, seoulDate, seoulOpen } from './sesje.mjs'
 
 const days = 30
 const windows = [1, 3, 5]
-const semiconductors = new Set(['MU', 'SNDK', 'NVDA', 'AMD', 'AVGO', 'INTC', 'MRVL'])
-const infrastructure = new Set(['GEV', 'VRT'])
 const filingLabels = {
     '2.02': 'Wyniki lub aktualizacja finansowa',
     '1.01': 'Istotna umowa',
@@ -27,8 +26,7 @@ function eventsFor(symbol, articles, filings, now) {
 
 function reactionBenchmark(symbol) {
     if (companies[symbol]?.currency === 'KRW') return kospiSymbol
-    if (semiconductors.has(symbol)) return 'SMH'
-    return infrastructure.has(symbol) ? 'SPY' : 'QQQ'
+    return coverage[symbol]?.[1] ?? 'QQQ'
 }
 
 function newsReactions(symbol, market, articles, filings, now) {

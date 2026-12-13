@@ -1,3 +1,6 @@
+import {optionArm, armData, ruleDecision} from './arena-usa.mjs'
+import {snapshots} from './opcje-usa.mjs'
+import { sectorContext } from './usa.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -19,7 +22,7 @@ import { registerPassed, settlePassed } from './intraday-kandydaci.mjs'
 import { enrollTrials, experimentsOf, prepareOrders, registerTrial, settleTrials } from './intraday-experiments.mjs'
 import { decisionContext } from './odczyt.mjs'
 import { openNewsJournal, seedArchivedNews } from './intraday-news.mjs'
-import { isWeekday, nextDay, nyDate, regularOpen } from './sesje.mjs'
+import { isUsSession, regularClose, nextDay, nyDate, regularOpen } from './sesje.mjs'
 import { locked, marketData, renderPanel } from './papier.mjs'
 import { loadState as arenaState, mainFolderOf, startActiveRunners } from './arena.mjs'
 
@@ -35,6 +38,7 @@ const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 // z folderu wskazanego w wariant.json (sharedData, względem folderu wariantu) lub w ARENA_SHARED_DATA. Zapisuje wyłącznie u siebie.
 const manifest=existsSync(join(directory,'wariant.json'))?read(join(directory,'wariant.json')):null
 export const isVariant=Boolean(manifest)
+const arm=optionArm(manifest?.id)
 const arenaRoot=manifest?.arena?resolve(directory,'../..'):directory
 let activeRetailSession=null
 export const dataDirectory=process.env.ARENA_SHARED_DATA?resolve(process.env.ARENA_SHARED_DATA):manifest?.sharedData?resolve(directory,manifest.sharedData):directory
@@ -42,12 +46,10 @@ const snapshotPath=join(dataDirectory,'analiza.json')
 const iso=ms=>new Date(ms).toISOString()
 const exclusiveBar=5*60_000
 const minute=60_000
-const holidays=new Set('2026-11-26 2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24 2028-01-17 2028-02-21 2028-04-14 2028-05-29 2028-06-19 2028-07-04 2028-09-04 2028-11-23 2028-12-25'.split(' '))
-const early=new Set('2026-11-27 2026-12-24 2027-11-26 2028-07-03 2028-11-24'.split(' '))
-export const openDay=day=>isWeekday(day)&&!holidays.has(day)
+export const openDay=isUsSession
 const dayShift=(day,n)=>iso(Date.parse(day+'T12:00Z')+n*86_400_000).slice(0,10)
 export const reviewStart=day=>regularOpen(day)-30*minute
-export const closeSession=day=>regularOpen(day)+(early.has(day)?210:390)*minute
+export const closeSession=regularClose
 export const firstDay='2026-11-23'
 const closedStatus=new Set(['pending','open'])
 const active=order=>closedStatus.has(order.status)
@@ -383,9 +385,11 @@ export function packOf(engine,state,now,data,book,retailSession=null) {
     const priorDecisions=state.log.slice(-5).map(row=>({at:row.at,notes:row.decision.notes,lesson:row.lesson,
         actions:row.decision.actions.map(a=>({id:a.id,action:a.action}))}))
     const feedback=feedbackOf(book,state,p.at), experiments=experimentsOf(book)
+    const optionsUSA=arm==='base'?[]:armData(arm,snapshots(join(dataDirectory,'opcje-usa.jsonl')),state.cursor)
+    refs.push(...optionsUSA.map(r=>'optionsUSA:'+r.symbol))
     const evidenceIds=[...engine.evidenceIds(state,recent),...refs,...feedback.results.map(row=>row.id),
         ...experiments.trials.map(row=>row.id),...(experiments.policies??[]).map(row=>row.id)]
-    return {...p,news:recent,closeEt:engine.time(closeSession(d)),sourceErrors,sourceRefs:refs,evidenceIds,sourceHealth:data.healthHistory?knownHealth:data.health??{},
+    return {...p,optionsUSA,usSector:sectorContext(engine,state,p),news:recent,closeEt:engine.time(closeSession(d)),sourceErrors,sourceRefs:refs,evidenceIds,sourceHealth:data.healthHistory?knownHealth:data.health??{},
         dataGaps:(book.dataGaps??[]).filter(g=>!g.recoveredAt).slice(-10),supplemental:knownReport,
         candles,valuations,...(retail?{retail}:{}),recentNewsReactions,priorDecisions,experiments,feedback,newsArchiveSize:data.newsCount,
         capturedAt:iso(now)}
@@ -522,7 +526,7 @@ async function runDay() {
                     const input=packOf(engine,s,+captured,data,book,retail)
                     await publish(book,engine,'Sol analizuje',now)
                     try {
-                        const output=await modelDecision(engine,s,input,{cwd:runtime})
+                        const output=arm==='rule'?ruleDecision(engine,s,input):await modelDecision(engine,s,input,{cwd:runtime})
                         storeDecision(book,engine,input,output,Date.now())
                     } catch(error) {
                         reportError(book,error)

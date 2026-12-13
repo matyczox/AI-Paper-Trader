@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { download, indicators, json, marketData, checkSymbol, path, stocks, tickers, observedStocks, researchSymbols } from './papier.mjs'
 import { trialView } from './proby.mjs'
 import { logEvent, errorText, readEvents, summarizeEvents, currentRun } from './zdarzenia.mjs'
-import { regularOpen, sessionCutoff, isWeekday, nextDay, nextSession } from './sesje.mjs'
+import { regularOpen, sessionCutoff, isUsSession, nextDay, nextSession } from './sesje.mjs'
 import { companies, instruments, kospiSymbol } from './obserwacja.mjs'
 import { entryFeedback, feedback, planCommand, planUniverse, planView, readPlans, timeExitFeedback } from './plan-ai.mjs'
 import { recentOptions, snapshotObservations } from './opcje.mjs'
@@ -25,11 +25,15 @@ const headlines = {
 }
 
 const help = [
+    'papier usa stan                      USA · sektor, pokrycie i świeżość danych',
+    'papier usa pobierz NVDA              Opcje Massive, jedna próbka w sesji',
+    'papier usa reakcje                   Zmiany po obserwacji względem benchmarku',
+    'papier usa telegram                  Wyślij podsumowanie ostatniej sesji',
     'papier rynek                         Indeksy, lista spółek, sentyment i zmienność',
     'papier akcja MU                      Aktualna cena, dzienne wskaźniki i źródło',
     'papier historia MU --limit 20        OHLC i wolumen ostatnich zamkniętych sesji',
     'papier ryzyko --limit 63             VIX, VXN i historia Fear & Greed',
-    'papier news MU NBIS --limit 6        Nagłówki z datą, wydawcą i linkiem (do 10 spółek)',
+    'papier news MU NBIS --limit 6        Nagłówki z datą, wydawcą i linkiem (do 13 spółek)',
     'papier x [@konto lub link]           Odczytaj profil lub wpis na X. --zapisz zapisuje obserwacje opcyjne',
     'papier x-obserwuj @konto             Dodaj konto do lokalnych przeglądów',
     'papier x-lista                       Pokaż listę obserwowanych kont X',
@@ -273,7 +277,7 @@ function printTrials(trials) {
 function marketIsFresh(fileCutoff, now) {
     if (!fileCutoff) return false
     const current = sessionCutoff(now)
-    for (let day = nextDay(fileCutoff); day <= current; day = nextDay(day)) if (isWeekday(day)) return false
+    for (let day = nextDay(fileCutoff); day <= current; day = nextDay(day)) if (isUsSession(day)) return false
     return true
 }
 
@@ -640,7 +644,7 @@ export async function readCommand(args) {
         else printTrials(result)
         return
     }
-    const counts = { rynek: 0, akcja: 1, historia: 1, ryzyko: 0, news: 10, przeglad: 10 }
+    const counts = { rynek: 0, akcja: 1, historia: 1, ryzyko: 0, news: 13, przeglad: 13 }
     if (!Object.hasOwn(counts, command)) throw new Error('Nieznana komenda. Wpisz papier pomoc.')
     const outputJson = rest.includes('--json')
     let limit = ({ historia: 20, ryzyko: 63, news: 6, przeglad: 4 })[command]

@@ -1,3 +1,4 @@
+import {universe,coverage} from './usa.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { indicators } from './papier.mjs'
@@ -13,10 +14,7 @@ export function createIntradayEngine({source,history,events=[],context={},calend
     assert.equal(new Set(news.map(row=>row.id)).size,news.length)
     const days = calendar ?? Object.keys(source.SPY.byDay).sort()
     const baselineDay = history.SPY.bars.findLast(row=>row.date<days[0]).date
-    const symbols = ['VRT','MU','INTC','GOOGL','NBIS','SNDK','MSFT','AVGO','NVDA','GEV','MRVL','META','AMD']
-    const sectors = ['chłodzenie DC','pamięci','CPU i foundry','hyperscaler/wyszukiwarka','chmura GPU',
-        'pamięci flash','hyperscaler/oprogramowanie','ASIC i sieci DC','GPU i sieci AI','energetyka i sieci',
-        'układy sieciowe i optyczne','reklamy/platformy','CPU i akceleratory']
+    const symbols = universe
     const codes = Object.fromEntries(symbols.map((s,i)=>[live ? s : 'S'+String(i+1).padStart(2,'0'),s]))
     const indexes = ['SPY','QQQ','SMH','^VIX','^VXN']
     const barMs = 300000
@@ -358,12 +356,12 @@ export function createIntradayEngine({source,history,events=[],context={},calend
                 const recent=rows.slice(-15)
                 const atr=recent.slice(1).reduce((n,b,j)=>n+Math.max(b.high-b.low,Math.abs(b.high-recent[j].close),Math.abs(b.low-recent[j].close)),0)/14
                 const b=rows.at(-1)
-                return {id,sector:sectors[i],prior:b?[b.close,b.low,b.high].map(p=>round(scaled(symbol,p))):null,
+                return {id,sector:coverage[symbol][0],prior:b?[b.close,b.low,b.high].map(p=>round(scaled(symbol,p))):null,
                     daily:dailyMetrics(rows),atr14:round(scaled(symbol,atr)),now:intradayMetrics(s,symbol)}
             }),
             active:s.orders.filter(o=>o.status==='open'||o.status==='pending').map(o=>({
                 order:o.orderId,id:o.id,side:o.side,state:o.status,budgetUsd:o.budgetUsd,terms:o.terms,
-                expires:o.status==='pending'?o.expiresAt===sessionClose(day)?'16:00':iso(o.expiresAt):undefined,forecast:o.forecast,
+                expires:o.status==='pending'?o.expiresAt===sessionClose(day)?time(sessionClose(day)):iso(o.expiresAt):undefined,forecast:o.forecast,
                 entry:o.entry?{price:round(o.entry.price),knownAt:o.entry.knownAt}:undefined,
                 stopLoss:o.stopLoss,takeProfit:o.takeProfit,holdSessions:o.holdSessions,exitAt:o.exitAt?time(o.exitAt):null,closeQueued:o.closeQueued
             })),

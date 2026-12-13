@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { borrowFraction, directionalReturn, fillPrice, sides } from './kierunek.mjs'
-import { isWeekday, nyDate, regularOpen, regularClose, sessionCutoff } from './sesje.mjs'
+import { isUsSession, nyDate, regularOpen, regularClose, sessionCutoff } from './sesje.mjs'
 import { companies } from './obserwacja.mjs'
 
 const filename = 'plan-ai.json'
@@ -26,14 +26,8 @@ const beforeOpen = (at, day) => Date.parse(at) < regularOpen(day)
 const latestPolicy = book => book.policies.at(-1) ?? base
 const dayMs = 86_400_000
 const barMs = 5 * 60_000
-// NYSE/Nasdaq 2026 Thanksgiving and Christmas schedule. The rest of the feed uses its exchange metadata.
-const closedDays = new Set(['2026-11-26', '2026-12-25'])
-const scheduledSession = day => isWeekday(day) && !closedDays.has(day)
-
-function planCutoff(now) {
-    const day = nyDate.format(now)
-    return +now >= regularClose(day) + 60 * 60_000 ? day : sessionCutoff(now)
-}
+const scheduledSession = isUsSession
+const planCutoff = sessionCutoff
 
 function readPlans(json, path) {
     return existsSync(path(filename)) ? json(path(filename)) : { trades: [], policies: [], proposals: [], decisions: [] }

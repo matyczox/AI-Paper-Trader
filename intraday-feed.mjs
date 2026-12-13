@@ -5,7 +5,8 @@ import { cik, filings } from './zrodla.mjs'
 import { nyDate, regularOpen } from './sesje.mjs'
 import { candleArchive } from './intraday-archiwum.mjs'
 
-export const traded = ['VRT','MU','INTC','GOOGL','NBIS','SNDK','MSFT','AVGO','NVDA','GEV','MRVL','META','AMD']
+import {universe as traded} from './usa.mjs'
+export {traded}
 const benchmarks = ['SPY','QQQ','SMH','^VIX','^VXN']
 const korea = ['^KS11','005930.KS','000660.KS']
 const barMs = 5*60_000

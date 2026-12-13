@@ -1,3 +1,5 @@
+import {syntheticHistory} from './fixture-us.mjs'
+import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -11,7 +13,7 @@ const {reconcile,storeDecision,scheduleDays,packOf}=await import(path('portfel-i
 const {traded}=await import(path('intraday-feed.mjs'))
 const {modelDecision,invokeModel}=await import(path('intraday-modele.mjs'))
 const {regularOpen}=await import(path('sesje.mjs'))
-const history=JSON.parse(readFileSync(join(root,'powtorki/2026-11-16-sol-xhigh-5m/odtworzenie/inputs.json'),'utf8')).data
+const history=syntheticHistory()
 history.AMD.bars.at(-1).close=100
 const day='2026-11-23', nextDay='2026-11-24', minute=60_000, bar=5*minute
 const t=(minutes,d=day)=>regularOpen(d)+minutes*minute
@@ -318,7 +320,7 @@ assert.deepEqual(Object.keys(JSON.parse(large)),['n','settled','meanPct','vsSmhP
 console.log('K8. Digest kandydatów dla Sola: '+small.length+' znaków przy 4 kandydatach i '+large.length+' przy 2004 (limit 700).')
 
 // K9. Zapisana powtórka 16–20.11 odtwarza się tak samo (39 decyzji, 16 wykonań, 9819,41 USD).
-{
+if(existsSync(join(root,'powtorki/2026-11-16-sol-xhigh-5m/decyzje.json'))) {
     const dir=join(root,'powtorki/2026-11-16-sol-xhigh-5m/odtworzenie/')
     const rd=file=>JSON.parse(readFileSync(file,'utf8').replace(/^﻿/,''))
     const replay=createIntradayEngine({source:rd(dir+'bars.json'),history:rd(dir+'inputs.json').data,
@@ -337,6 +339,8 @@ console.log('K8. Digest kandydatów dla Sola: '+small.length+' znaków przy 4 ka
     assert.ok(state.orders.every(o=>o.forecast===undefined))
     console.log('K9. Odtworzenie 39 zapisanych decyzji: 16 wykonań, kapitał '+replay.account(state).equity.toFixed(2)+' USD.')
 }
+
+else console.log('K9 pominięty: brak prywatnego archiwum sesji.')
 
 if(process.argv.includes('--models')) {
     const realCalls=[]

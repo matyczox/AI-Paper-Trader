@@ -33,7 +33,10 @@ function regularOpen(day) {
     return noon + (9 * 60 + 30 - hour * 60 - minute) * 60_000
 }
 
-const earlyUsCloses = new Set(['2026-11-27', '2026-12-24'])
+// https://www.nyse.com/trade/hours-calendars — regular equity sessions, 2026–2028.
+export const usCalendar = {closed:'2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26 2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24 2028-01-17 2028-02-21 2028-04-14 2028-05-29 2028-06-19 2028-07-04 2028-09-04 2028-11-23 2028-12-25'.split(' '), early:'2026-11-27 2026-12-24 2027-11-26 2028-07-03 2028-11-24'.split(' ')}
+const earlyUsCloses = new Set(usCalendar.early)
+export const isUsSession = day => isWeekday(day) && !usCalendar.closed.includes(day)
 
 function regularClose(day) {
     return regularOpen(day) + (earlyUsCloses.has(day) ? 210 : 390) * 60_000
@@ -41,8 +44,11 @@ function regularClose(day) {
 
 function sessionCutoff(now) {
     // Give the market data feed an hour to settle after the regular close.
-    return nyTime.format(now) >= '17:00' ? nyDate.format(now) :
-        nyDate.format(new Date(+now - 86_400_000))
+    let day = nyDate.format(now)
+    const previous = d => new Date(Date.parse(d+'T12:00Z')-86400000).toISOString().slice(0,10)
+    if(+now < regularClose(day)+3600000) day=previous(day)
+    while(!isUsSession(day)) day=previous(day)
+    return day
 }
 
 const isWeekday = day => ![0, 6].includes(new Date(day + 'T12:00:00Z').getUTCDay())
@@ -50,7 +56,7 @@ const nextDay = day => new Date(Date.parse(day + 'T12:00:00Z') + 86_400_000).toI
 // Conservative deadline when the data provider has not published the next session.
 function nextSession(day) {
     let next = nextDay(day)
-    while (!isWeekday(next)) next = nextDay(next)
+    while (!isUsSession(next)) next = nextDay(next)
     return next
 }
 
