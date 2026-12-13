@@ -65,7 +65,7 @@ html[data-sol-paused] .ov-live,html[data-sol-paused] .ov-progress,html[data-sol-
 .study-account p,.study-activity p{margin:3px 0;font-size:.79rem}
 .d-quote{display:inline;font-variant-numeric:tabular-nums}
 .d-live-time{white-space:nowrap;font-size:.76rem}
-.d-live-time[data-live="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#57e2b6;margin-right:5px}
+.d-live-time[data-live="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#00885e;margin-right:5px}
 .study-a-inline{border-top:1px solid var(--line)}
 @media(max-width:520px){.study-accounts{grid-template-columns:1fr}}
 .live-metrics{display:flex;flex-wrap:wrap;gap:12px 24px}
@@ -132,17 +132,17 @@ button.row[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--accent);backg
 .stock-mini canvas{display:block;width:100%;height:96px;margin:6px 0 4px}
 .stock-mini-head b{font-size:1.14rem;font-variant-numeric:tabular-nums}
 .stock-live{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
-.stock-live[data-live="true"]::before{content:"";width:6px;height:6px;border-radius:50%;background:#57e2b6}
+.stock-live[data-live="true"]::before{content:"";width:6px;height:6px;border-radius:50%;background:#00885e}
 .stock-levels{display:flex;flex-wrap:wrap;gap:6px}
 .stock-level{padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.055);font-variant-numeric:tabular-nums}
 .stock-level b{color:#bbadff}
-.stock-level[data-ok="true"] b{color:#57e2b6}
+.stock-level[data-ok="true"] b{color:#00885e}
 .stock-reason{margin-top:6px;font-size:.76rem}
 .stock-reason summary{cursor:pointer;color:var(--muted)}
 .stock-reason .stock-levels{margin-top:8px}
 .stock-main-level{display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:var(--muted);font-variant-numeric:tabular-nums}
 .stock-main-level b{color:#bbadff}
-.stock-main-level[data-ok="true"] b{color:#57e2b6}
+.stock-main-level[data-ok="true"] b{color:#00885e}
 .stock-mini small{font-size:.73rem}
 .stock-checks{display:grid;gap:6px;margin-top:8px}
 .stock-check{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -321,11 +321,11 @@ main{max-width:1600px;margin:0 auto;padding:0 var(--gut) 50px}
 .sil-tag{display:flex;align-items:center;gap:10px;font:600 11px "Segoe UI",sans-serif;letter-spacing:2px;color:#ff9e59;text-transform:uppercase}
 .sil-tag:before{content:"";width:21px;height:2px;background:#fb8d45}
 .sil-intro h1{font-size:clamp(33px,3.35vw,54px);font-weight:600;letter-spacing:-.047em;line-height:1.15;margin:9px 0 13px}
-.sil-intro h1 span{color:#ff984f}
+.sil-intro h1 span{color:#175aff}
 .sil-date{display:flex;gap:12px;align-items:center;color:#aab1bb;font-size:13px}
 .sil-date i{height:4px;width:4px;border-radius:50%;background:#69707b}
-#die{height:100%;width:57%;position:absolute;right:0;top:0;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 87%,transparent)}
-#die svg{width:100%;height:100%}
+
+
 .sil-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .sil-tile{padding:17px 19px;position:relative;overflow:hidden;background:linear-gradient(112deg,#171b21,#13161a)}
 .sil-kicker{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#f4f4f6;white-space:nowrap}
@@ -379,11 +379,11 @@ button.sil-row[aria-pressed=true]{background:#2b211b;border-color:#674229}
 .ov-status[data-state]{background:#16191f}
 @media(max-width:1120px){.side{gap:25px}.tabs{gap:19px}.tabs button svg{display:none}#eastClock{display:none}.sil-grid{grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr)}.sil-box,#silWatch{padding:16px}.sil-row{gap:5px}.sil-row .sil-name{gap:6px}.sil-tile{padding:15px}.sil-picks button{padding:6px 8px}}
 @media(max-width:900px){.sil-grid{grid-template-columns:100%}.sil-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sil-intro h1{font-size:33px}.side{gap:18px}.tabs{gap:14px}.side-foot{display:none}.sil-row svg{max-width:155px}.sil-tile .sil-spark{width:34%}}
-@media(max-width:720px){.side{height:auto;flex-wrap:wrap;gap:3px;padding-top:10px}.brand{font-size:19px}.brand svg{width:26px;height:26px}.side-foot{display:flex;font-size:10px}.sim{padding:4px 7px}#eastClock{display:inline}.tabs{order:3;flex:0 0 100%;height:40px;gap:22px}.tabs button{font-size:13px}.sil-intro{height:146px}.sil-intro h1{font-size:clamp(24px,5.8vw,32px);max-width:75%}#die{width:48%;right:-10%;opacity:.66}.sil-tag{font-size:9px;letter-spacing:1.5px}.sil-date{font-size:11px;gap:6px}.sil-kpis,.sil-grid{gap:9px}.sil-tile{padding:12px}.sil-kicker{gap:5px;font-size:12px}.sil-kicker small{font-size:10px}.sil-tile .sil-spark{height:29px;bottom:9px;right:9px}.sil-tile strong{font-size:20px}.sil-tile .sil-note{font-size:11px}.sil-box h2{font-size:16px}.sil-monogram{width:31px;height:31px}#silPrice{font-size:27px}#silSymbol{gap:7px}#silSymbol .sil-mute{display:none}.sil-picks button{font-size:11px;padding:6px 7px}.sil-map{padding:14px}#silPlot{height:221px}.sil-flow{padding-top:12px}.sil-map .card-header{gap:10px}.sil-labels{font-size:10px}.sil-row{font-size:12px;grid-template-columns:minmax(73px,1fr) 21% minmax(48px,.8fr) minmax(54px,.7fr)}.sil-row .sil-name{gap:5px}#silLegend{font-size:11px;gap:12px}}
+@media(max-width:720px){.side{height:auto;flex-wrap:wrap;gap:3px;padding-top:10px}.brand{font-size:19px}.brand svg{width:26px;height:26px}.side-foot{display:flex;font-size:10px}.sim{padding:4px 7px}#eastClock{display:inline}.tabs{order:3;flex:0 0 100%;height:40px;gap:22px}.tabs button{font-size:13px}.sil-intro{height:146px}.sil-intro h1{font-size:clamp(24px,5.8vw,32px);max-width:75%}.sil-tag{font-size:9px;letter-spacing:1.5px}.sil-date{font-size:11px;gap:6px}.sil-kpis,.sil-grid{gap:9px}.sil-tile{padding:12px}.sil-kicker{gap:5px;font-size:12px}.sil-kicker small{font-size:10px}.sil-tile .sil-spark{height:29px;bottom:9px;right:9px}.sil-tile strong{font-size:20px}.sil-tile .sil-note{font-size:11px}.sil-box h2{font-size:16px}.sil-monogram{width:31px;height:31px}#silPrice{font-size:27px}#silSymbol{gap:7px}#silSymbol .sil-mute{display:none}.sil-picks button{font-size:11px;padding:6px 7px}.sil-map{padding:14px}#silPlot{height:221px}.sil-flow{padding-top:12px}.sil-map .card-header{gap:10px}.sil-labels{font-size:10px}.sil-row{font-size:12px;grid-template-columns:minmax(73px,1fr) 21% minmax(48px,.8fr) minmax(54px,.7fr)}.sil-row .sil-name{gap:5px}#silLegend{font-size:11px;gap:12px}}
 @media(max-width:400px){.sil-tile .sil-spark{width:29%}.sil-tile .sil-note{font-size:10px}.sil-picks button{padding:5px}.sil-row .sil-monogram{display:none}#silWatch,.sil-box{padding:13px}}
 html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 .table-wrap{max-width:100%;overflow-x:auto}
-#die{mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 87%,transparent),linear-gradient(0deg,transparent,black 13%,black 87%,transparent);mask-composite:intersect}
+
 .sil-summary{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:var(--dim)}
 .sil-summary strong{display:block;color:var(--ink);font-weight:550;margin-top:3px;font-size:16px}
 #silTip i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:2px}
@@ -394,24 +394,261 @@ html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 .sil-heat b{font-weight:600}
 .sil-row .sil-name,.sil-tile .sil-kicker,.sil-tile .sil-note{line-height:1.35}
 @media(max-width:900px){.sil-map .sil-heat{display:grid;grid-template-columns:repeat(4,1fr)}.sil-heat div{font-size:11px}}
-@media(max-width:720px){.sil-summary{font-size:10px}.sil-summary strong{font-size:13px}.ov-status .state-word{white-space:normal}.grid>.card,.card{overflow-x:auto}.sil-map{overflow:visible}.sil-intro h1{letter-spacing:-.05em}.tabs{gap:16px}.tabs button{font-size:12px}#die{right:-7%;opacity:.75}.sil-date{font-size:10px}.ov{min-width:0}.sil-kicker{overflow:hidden}.tabs button:focus-visible{outline-offset:-3px}}
+@media(max-width:720px){.sil-summary{font-size:10px}.sil-summary strong{font-size:13px}.ov-status .state-word{white-space:normal}.grid>.card,.card{overflow-x:auto}.sil-map{overflow:visible}.sil-intro h1{letter-spacing:-.05em}.tabs{gap:16px}.tabs button{font-size:12px}.sil-date{font-size:10px}.ov{min-width:0}.sil-kicker{overflow:hidden}.tabs button:focus-visible{outline-offset:-3px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
+/* Silica — jasny układ */
+:root{color-scheme:light;--bg:#f4f5f8;--card:#fff;--card-solid:#fff;--sub:#f5f6f9;--tile:#eef1f6;--line:#e7eaf0;--ink:#131722;--dim:#626b7d;--accent:#145aff;--accent-ink:#134fe4;--accent-soft:#eaf1ff;--mint:#00885e;--red:#d82f52;--blue:#145aff;--yellow:#996313;--r:24px;--rail:224px;--gut:clamp(24px,3.3vw,60px)}
+html{scroll-padding-top:24px;scrollbar-color:#cad0db var(--bg)}
+body{background:var(--bg);color:var(--ink);font:15px/1.48 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.012em}
+button,select{font-family:inherit}
+main{margin:0 auto 0 var(--rail);max-width:none;padding:34px var(--gut) 70px}
+main>[role=tabpanel]{max-width:1260px;margin:0 auto}
+[role=tabpanel]:not(#p-przeglad){padding:0}
+.side{position:fixed;inset:0 auto 0 0;width:var(--rail);height:100dvh;background:#fff;display:flex;flex-direction:column;align-items:stretch;gap:0;border:0;border-right:1px solid #e8ebf1;padding:32px 16px 21px;backdrop-filter:none}
+.brand{font-size:27px;font-weight:700;letter-spacing:-1.6px;gap:10px;color:#0a0e17;padding-left:14px;align-self:start}
+.brand svg{height:34px;width:34px}
+.tabs{display:flex;flex-direction:column;width:100%;height:auto;overflow:auto;gap:6px;padding:0;margin:47px 0 20px}
+.tabs button,.tabs button[aria-selected=true]{font-size:15px;font-weight:530;justify-content:flex-start;gap:15px;border-radius:15px;padding:16px 17px;min-width:0;width:100%;color:#586174;transition:background .16s}
+.tabs button svg,.tabs button[aria-selected=true] svg,.tabs button:hover svg{display:block;color:inherit;width:21px;height:21px;stroke-width:1.55}
+.tabs button:hover{background:#f4f6fa;color:var(--ink)}
+.tabs button[aria-selected=true]{background:#eaf1ff;color:#104fee;font-weight:650}
+.tabs button[aria-selected=true]:after{display:none}
+.side-foot{display:flex;flex-direction:column;gap:14px;margin:auto 0 0;text-align:left;align-items:stretch}
+#eastClock{display:block;font:500 13px "Segoe UI";color:#586174;padding:0 12px}
+#eastClock:before{content:"Nowy Jork";float:left;margin-right:12px}
+.sim{isolation:isolate;position:relative;overflow:hidden;padding:18px 17px;background:linear-gradient(140deg,#195ef7,#2046d7 55%,#1433ae);border:none;color:white;border-radius:20px;display:grid;gap:6px;box-shadow:0 5px 15px #1942b81a;font-size:13px;font-weight:500;line-height:1.4}
+.sim b{font-size:22px;letter-spacing:-.8px;font-weight:600}.sim small{font-size:12px;color:#ebf1ff}
+.sim:before,.radEvent:before,.sil-wallet:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-radial-gradient(ellipse at 115% 150%,transparent 0 7px,#ffffff31 8px,transparent 9px 13px);mask-image:linear-gradient(120deg,transparent 35%,#000)}
+.page-title,.radTitle h1{font-size:35px;font-weight:650;letter-spacing:-1.55px;line-height:1.23}
+.page-title{margin:0 0 25px}
+.card,.sil-tile,.sil-box,.radCard{background:white;border:0;border-radius:var(--r);box-shadow:0 2px 6px #22395704;min-width:0;padding:25px}
+.card h2,.sil-box h2,.radCard h2{color:var(--ink);font-size:21px;letter-spacing:-.72px;font-weight:630;line-height:1.25}
+h3{font-size:17px;font-weight:620}
+.meta,.metric small,.sil-mute,.sil-box .sil-mute,.sil-kicker small{font-size:14px;color:var(--dim)}
+.card-header{gap:15px;margin-bottom:20px}
+.card{margin-top:20px}
+select,.sil-map select{font-size:14px;font-weight:550;min-height:43px;cursor:pointer;border-radius:30px;background:linear-gradient(45deg,transparent 50%,#303443 50%) right 21px center / 5px 5px no-repeat,linear-gradient(135deg,#303443 50%,transparent 50%) right 16px center / 5px 5px no-repeat,#eef1f6;padding:10px 38px 10px 18px}
+select option{background:white;color:var(--ink)}
+th,.research-table th{color:#606a7b;font-size:14px;font-weight:500}
+td,.research-table td{font-size:15px}
+td,th,.research-table td,.research-table th{padding:15px 11px}
+tr:hover td{background:#f7f9fc}
+summary{font-size:15px;color:var(--accent-ink);font-weight:550}
+.line-list li,.news-list li{font-size:15px;line-height:1.55;padding:16px 0;margin:0}
+.news-list a{font-size:17px;max-width:78ch;line-height:1.45}
+.news-list small,.line-list small{font-size:14px}
+.tag,.more,.pill,.segmented button,.segmented button[aria-pressed=true]{color:var(--accent-ink);background:#ecf2ff;box-shadow:none;border:0}
+.more,.segmented button{padding:8px 14px;font-size:14px}
+.segmented button{color:#596273;background:#f1f3f6}
+.segmented button[aria-pressed=true]{background:#172035;color:white}
+.segmented button:hover[aria-pressed=false]{background:#e6eaf1}
+.radTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:14px}
+#researchDate{margin:5px 0 0;font-size:14px}
+#researchSymbol{background-color:white;min-width:180px;padding:13px 44px 13px 21px;font-size:16px}
+.radGrid,.radLower{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(350px,1fr);gap:20px;align-items:start}
+.radGrid{align-items:stretch}
+.radCard{padding:clamp(23px,2.1vw,34px)}
+.radHero{display:flex;flex-direction:column}
+.radHead,.radChange,.radFact,.radEventTop,.radDetail,.radLink,.radAction{display:flex;align-items:center;gap:14px}
+.radHead small,.radFact small,.radLink small,.radEventTop,#radLegend small{display:block;font-size:14px;color:var(--dim);margin-top:3px;line-height:1.4}
+.radMark{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(140deg,#4588ff,#003dc9);color:white;line-height:1;font-size:20px;font-weight:650;letter-spacing:-1px}
+.radMark span{font:italic 600 36px/1 Georgia;transform:translateY(-5px)}
+.radHead h2{font-size:23px}
+#radPin{margin-left:auto;border-radius:50%;width:43px;height:43px;flex-shrink:0;background:#f1f3f7;display:grid;place-items:center;color:#28334a;cursor:pointer;border:0}
+#radPin[aria-pressed=true] svg{fill:#ffbc26;stroke:#aa6d00}
+.radPrice{font-size:clamp(43px,3.9vw,62px);letter-spacing:-.055em;font-weight:620;line-height:1.12;margin:21px 0 9px}
+.radPrice span{font-size:23px;letter-spacing:-.7px;font-weight:500;color:#737b8a}
+.radChange{gap:11px;color:var(--dim);font-size:14px;flex-wrap:wrap}
+.radChange b{display:inline-flex;font-weight:600;border-radius:30px;padding:5px 10px;line-height:1.3}
+.radChange b.neg{background:#ffedf1}.radChange b.pos{background:#def8ef}
+#radChart{height:clamp(192px,15vw,260px);position:relative;touch-action:pan-y;margin:24px 0 16px;flex:1;min-height:195px;cursor:crosshair}
+#radChart svg{display:block;position:absolute;inset:0}
+#radHint{position:absolute;background:#111b31;font-size:13px;color:white;line-height:1.5;border-radius:14px;padding:11px 15px;top:3px;pointer-events:none;box-shadow:0 3px 14px #131c3224}
+.radRange,.radNav,#radLegend{display:flex;align-items:center}
+.radRange{align-self:center;gap:6px}
+.radRange button,.radNav button{background:transparent;color:var(--dim);font-size:14px;border:0;font-weight:580;cursor:pointer;border-radius:30px;padding:10px 18px}
+.radRange button:hover,.radNav button:hover,#radPin:hover{background:#eaf0fa}
+.radRange button[aria-pressed=true]{color:var(--accent-ink);background:#eaf1ff}
+#radLegend{border-top:1px solid var(--line);margin-top:18px;padding-top:17px;gap:22px;font-size:14px}
+#radLegend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:7px}
+#radLegend span+span:before{background:#99a3b6}#radLegend b{font-weight:600;margin-left:4px}
+#radLegend small{margin:0 0 0 auto}
+.radAside{min-width:0;display:grid;gap:18px;grid-template-rows:1fr auto}
+.radSummary{display:flex;flex-direction:column}
+.radSummary h2{margin-bottom:9px}
+.radFact{flex:1;gap:13px;padding:19px 0;border-bottom:1px solid var(--line)}
+.radFact:last-child{padding-bottom:0;border:none}
+.radFact i{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:50%;background:#eaf1ff;color:#215bfa}
+.radFact:nth-child(3) i{background:#f2ecff;color:#7842d4}
+.radFact:nth-child(4) i{background:#fff1df;color:#bc640a}
+.radFact strong{font-size:16px;font-weight:590;line-height:1.25}
+.radFact b{margin-left:auto;font-size:19px;letter-spacing:-.5px;font-weight:600;white-space:nowrap}
+.radEvent{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:7px;align-items:start;text-align:left;border:0;cursor:pointer;background:linear-gradient(115deg,#e1eaff,#cbdcff);padding:26px 30px 28px;border-radius:var(--r);color:#163677;transition:filter .2s}
+.radEvent:hover{filter:saturate(1.3)}
+.radEvent:before{background:repeating-radial-gradient(ellipse at 130% 120%,transparent 0 9px,#3868ed38 10px,transparent 11px 17px)}
+.radEvent .radEventTop{display:flex;gap:9px;font-weight:600;color:#174ec1;width:100%;margin:0}
+.radEventTop span{margin-left:auto;font-size:22px;line-height:1}
+.radEvent strong{margin-top:12px;font-size:clamp(24px,2vw,32px);letter-spacing:-1px;line-height:1.23;font-weight:630;color:#0c244e}
+.radEvent>span:last-child{font-size:15px;color:#2c436e;max-width:95%}
+.radNav{margin:26px 0 18px;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-margin-top:12px}
+.radNav button{white-space:nowrap;padding:12px 21px;font-size:15px}
+.radNav button[aria-pressed=true]{color:white;background:#151923}
+.radLower{align-items:start}
+.radDetail,.radLink{justify-content:space-between;border-bottom:1px solid var(--line);padding:17px 0;line-height:1.4}
+.radDetail span{color:#5d6576}.radDetail b{white-space:nowrap;font-weight:600}
+.radLink small{margin:0 0 5px}.radLink strong{font-size:16px;font-weight:550}.radLink svg{flex-shrink:0;color:#7a859a}
+.radLink:hover{color:var(--accent);text-decoration:none}.radAction{background:none;color:var(--accent-ink);cursor:pointer;border:0;padding:18px 0 0;font-size:15px;font-weight:600;gap:6px}
+.radExplain{background:#f3f6fa;border-radius:15px;padding:14px 17px;margin-top:16px;font-size:14px;color:#434f65}
+.radCard p{margin:12px 0 0}.radCard h3{margin:24px 0 9px!important}
+.radSheet{margin:0;border-top:1px solid var(--line);padding:16px 0}
+.radSheet:first-of-type{margin-top:18px}
+.radSheet summary{font-size:16px;color:var(--ink)}
+.radSheet>div{padding-top:15px;color:var(--dim)}
+.radCard a:not(.radLink){color:var(--accent-ink)}
+#radContent{min-height:300px}
+.sil-intro{height:auto;display:block;margin:0 0 24px;overflow:visible}
+.sil-tag{display:none}
+.sil-intro h1{margin:0 0 7px;font-size:35px;letter-spacing:-1.5px;font-weight:650;max-width:none}
+.sil-intro h1 span{color:var(--ink)}.sil-date{font-size:14px;color:var(--dim)}
+.sil-kicker{color:var(--ink);font-size:15px}
+.sil-tile,.sil-box,#silWatch{padding:22px}
+.sil-tile{background:white}
+.sil-tile strong{font-size:26px}.sil-tile .sil-note,.sil-summary{font-size:14px}
+.sil-wallet{isolation:isolate;color:#fff;background:linear-gradient(125deg,#174ce4,#3578ff)}
+.sil-wallet .sil-kicker,.sil-wallet strong small,.sil-wallet svg,.sil-wallet .sil-note{color:white!important}
+.sil-picks{border:none;background:#f2f4f7;border-radius:30px}
+.sil-picks button{font-size:13px;border-radius:30px;padding:8px 12px}
+.sil-picks button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 5px #142c5912}.sil-picks button:hover{color:var(--accent)}
+.sil-summary strong,#silLegend,#silLegend b{color:var(--ink)}
+#silTip{color:white}
+.sil-monogram{color:#1c54d3;background:#eaf1ff;border-radius:50%}
+.sil-row .sil-monogram{border-radius:50%}
+button.sil-row{font-size:15px;height:56px;border-radius:14px}
+button.sil-row:hover{background:#f6f8fc}
+button.sil-row[aria-pressed=true]{background:#eaf1ff;border-color:#eaf1ff}
+.sil-labels,.sil-flow,#silLegend{font-size:14px;color:var(--dim)}
+.sil-heat div{font-size:14px}.sil-heat small{font-size:13px}
+.sil-map{margin:20px 0}
+.ov-status[data-state]{background:white}
+.ov-status .state-word{font-size:17px}
+.sil-kpis,.sil-grid,.ov,.grid{gap:18px}
+.sil-grid,.grid{margin-top:18px}
+[role=tabpanel] .research-sub,.metric{background:#f5f7fb}
+@media(min-width:1500px){.radFact small{font-size:15px}.radFact strong{font-size:17px}.radGrid,.radLower{gap:24px}}
+@media(max-width:1300px){:root{--rail:192px;--gut:26px}.side{padding-inline:13px}.radGrid,.radLower{grid-template-columns:minmax(0,1.47fr) minmax(338px,1fr);gap:16px}.radFact small{font-size:13px}.radFact b{font-size:17px}.radFact{gap:10px}.radFact i{width:37px;height:37px}.radCard{padding:23px}.radEvent{padding:23px}.sil-grid{grid-template-columns:minmax(0,1.6fr) minmax(335px,1fr)}.sil-tile{padding:17px}.sil-tile strong{font-size:23px}.sil-kicker small{font-size:12px}.sil-row{gap:5px}.sil-tile .sil-spark{width:32%;height:37px;bottom:15px}.sim{padding-inline:14px}.sim b{font-size:19px}}
+@media(max-width:1130px){:root{--rail:0px}.side{position:sticky;inset:0 auto auto;width:100%;height:70px;flex-direction:row;align-items:center;padding:0 var(--gut);gap:32px;border-bottom:1px solid var(--line)}.brand{align-self:center;padding:0;font-size:22px}.tabs{display:flex;flex-direction:row;gap:4px;margin:0}.tabs button,.tabs button[aria-selected=true]{padding:12px 14px;min-width:max-content;width:auto;font-size:14px;gap:7px;border-radius:25px}.tabs button svg,.tabs button[aria-selected=true] svg,.tabs button:hover svg,.side-foot{display:none}.radCard{padding:21px}html{scroll-padding-top:80px}}
+@media(max-width:900px){.radGrid,.radLower,.sil-grid{grid-template-columns:100%}.radAside{grid-template-columns:1.35fr 1fr;grid-template-rows:auto;gap:16px}.radEvent{justify-content:center}.sil-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){:root{--r:20px;--gut:14px}main{padding-top:20px}.side{height:auto;gap:9px;padding-block:12px 9px}.brand{font-size:20px;margin-left:5px}.tabs{flex:0 0 100%;height:36px}.tabs button,.tabs button[aria-selected=true]{font-size:13px;padding:9px 12px}.brand svg{width:26px;height:26px}.side-foot{display:flex;flex-direction:row;align-items:center;margin:0 0 0 auto;gap:9px}.sim{display:none}#eastClock{padding:0;font-size:12px}.page-title,.radTitle h1,.sil-intro h1{font-size:26px;letter-spacing:-1px}.radTitle{margin-bottom:16px;flex-wrap:wrap;gap:10px}.radTitle>div{display:contents}.radTitle h1{order:0}#researchDate{font-size:13px;order:3;flex:1 0 100%;margin:0}#researchSymbol{order:1;min-width:0;max-width:47%;font-size:14px;min-height:38px;padding:8px 32px 8px 14px}.radAside{grid-template-columns:100%;gap:14px}.radCard,.card,.sil-box,#silWatch{padding:19px}.radHead h2,.radCard h2,.card h2,.sil-box h2{font-size:19px}.radMark{width:44px;height:44px}.radHead small,.radFact small,.radLink small,.radEventTop,#radLegend small{font-size:13px}.radPrice{font-size:40px;margin-top:18px}.radPrice span{font-size:18px}.radChange{gap:7px;font-size:13px}.radHead{gap:10px}.radRange{gap:1px}.radRange button{padding:8px 13px}.radNav{margin:18px 0 14px;gap:1px}.radNav button{font-size:14px;padding:11px 14px}#radChart{min-height:172px;margin-top:17px;margin-bottom:10px}#radLegend{font-size:13px;gap:12px;flex-wrap:wrap}#radLegend b{margin:0}#radLegend small{display:none}.radFact{padding:15px 0;gap:11px}.radFact strong{font-size:15px}.radFact b{font-size:17px}.radDetail{font-size:14px}.radEvent{padding:20px}.sil-kpis,.sil-grid{gap:10px}.sil-tile{padding:13px}.sil-tile strong{font-size:20px}.sil-tile .sil-kicker,.sil-tile .sil-note{font-size:12px}.sil-tile .sil-kicker small{font-size:10px}.sil-tile .sil-spark{width:30%;height:26px;bottom:12px}.sil-wallet strong small{font-size:11px}.sil-picks button{font-size:11px;padding:6px 7px}.sil-summary,#silLegend,.sil-labels{font-size:12px}.sil-flow,button.sil-row{font-size:13px}.sil-date{font-size:12px}.sil-heat div,.sil-heat small{font-size:11px}.sil-map .table-wrap{overflow:auto}html{scroll-padding-top:108px}}
+@media(max-width:380px){.radCard,.card,.sil-box,#silWatch{padding:16px}.radFact b{font-size:15px}.radFact i{width:33px;height:33px}.radFact small{font-size:12px}.radChange{font-size:12px}.radRange button{padding:7px 11px}.sil-tile .sil-spark{display:none}}
+.metric,.legend,.empty,.hero-label,.big em,.balance small,.hero h1,.return-pill,.signal-check,.trial-pill{color:#4b5467}
+.metric,.legend,.signal-check{font-size:14px}
+.legend{gap:10px 19px}
+.stock-level b,.stock-main-level b{color:#374abd}
+.stock-level[data-ok=true] b,.stock-main-level[data-ok=true] b{color:#00885e}
+#trialArchive,#p-proby>details{border:none;border-radius:20px;padding:19px 24px;margin-top:18px;background:white}
+#trialArchive>.card{background:var(--sub)}
+#trialCurrent,#studyDMetrics,#studyPositions,.radNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+#studyPositions{margin:18px 0}
+#studyPositions:empty{display:none}
+#p-proby .metric{padding:18px}
+#p-proby .metric strong{font-size:24px;letter-spacing:-.7px;margin:6px 0}
+#p-proby .metric small{font-size:14px}
+#radContent .radNumbers .radDetail{flex-direction:column;align-items:flex-start;gap:7px;justify-content:start;padding:17px 19px;border:0;border-radius:16px;background:var(--sub)}
+.radNumbers{margin:20px 0}
+.radNumbers b{font-size:22px;letter-spacing:-.8px}
+#p-rynek table th,#p-rynek table td{padding-inline:12px}
+#p-rynek table td:first-child,#p-rynek table th:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 #e7eaf0}
+#p-rynek .scroll{padding-bottom:10px}
+.radControl{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.radControl>button{padding:10px 17px;border-radius:25px;border:0;background:#fff;color:var(--accent-ink);font-weight:550;font-size:14px;cursor:pointer}
+.radControl>button:hover{background:#e8efff}
+#silSymbol{min-width:0}
+#silSymbol .sil-mute{font-size:13px}
+#silPrice{margin:19px 0 12px}
+#silLegend{flex-wrap:wrap}
+#silPrice small{font-size:14px}
+.sil-summary{gap:18px}
+.sil-summary strong{font-size:18px}
+#silWatch .sil-mute{font-size:13px}
+.sil-row .sil-name{font-size:14px}
+.sil-map .sil-heat div{color:var(--ink)}
+.sil-map .sil-heat div:hover{outline:2px solid #5466ae}
+#p-przeglad .ov{min-height:0}
+#p-newsy .news-list li{padding:20px 0}
+#p-newsy .news-list a{margin-top:5px}
+#p-newsy .news-list a:hover{color:var(--accent-ink)}
+#p-obserwowane .grid{align-items:start}
+#p-obserwowane .news-list li{max-width:85ch}
+#p-obserwowane .news-list a{font-size:15px}
+#p-obserwowane .card-header>.meta{font-size:13px}
+#radNav{max-width:100%}
+#radPin:hover svg{stroke:#ad7400}
+.radHintLine{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin:-15px 0 24px}
+.radTag{color:#735211;background:#fff0ce;border-radius:100px;padding:4px 11px;font-size:13px;font-weight:600}
+.radDate{font-size:14px;font-weight:500;display:inline-flex;gap:8px;align-items:center}
+.radDate:before{content:"";height:7px;width:7px;border-radius:50%;background:#c88009}
+.radDate[data-fresh=true]:before{background:#00885e}
+#p-analiza .radChange b{font-size:16px;font-weight:620}
+#p-analiza .radChange,#p-analiza #radLegend{font-size:15px}
+.radSummary h2{margin-bottom:13px}
+#radContent .radCard{overflow-wrap:anywhere}
+.radSheet .scroll{overflow-x:auto}
+#p-analiza #radLegend b{letter-spacing:-.2px}
+.radFact small{font-size:14px}
+.radFact strong{font-size:16px}
+@media(min-width:1350px){.radFact strong{font-size:17px}.radFact small{font-size:15px}.radFact b{font-size:20px}.radTitle h1,.page-title{font-size:37px}.radLink strong{font-size:17px}.radDetail{font-size:16px}}
+@media(min-width:1131px){body:has(#p-przeglad:not([hidden])) .sim{display:none}}
+@media(max-width:1300px){.radFact small{font-size:13px}}
+@media(max-width:720px){
+.side{height:56px;padding-block:0;gap:0;position:static;flex-wrap:nowrap}
+#eastClock{font-size:12px}
+.tabs{position:fixed;inset:auto 0 0;z-index:90;gap:0;width:100%;height:auto;min-height:68px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px 4px max(5px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 22px #1c2a4410}
+.tabs button,.tabs button[aria-selected=true]{font-size:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;flex:1;min-width:0;letter-spacing:-.25px;padding:6px 0;background:none;text-align:center;border-radius:13px}
+.tabs button svg,.tabs button:hover svg,.tabs button[aria-selected=true] svg{display:block;width:21px;height:21px}
+.tabs button[aria-selected=true]{background:#edf3ff;color:#1056ec}
+main{padding-bottom:100px}
+html{scroll-padding-top:14px}
+#p-analiza #radLegend,#p-analiza .radChange,#p-analiza .radChange b{font-size:13px}
+#radNav button{font-size:13px;padding:10px 12px}
+.radHintLine{font-size:13px;margin:-14px 0 20px}
+.sil-summary strong{font-size:14px}
+.sil-summary{gap:6px}
+.radFact small{font-size:13px}
+.tab-long{display:none}
+.sil-grid .sil-row{font-size:13px}
+#silLegend{font-size:12px}
+.sil-labels{font-size:11px}
+.radLink strong{font-size:15px}
+.radRange button{padding-inline:12px}
+#researchSymbol{max-width:48%}
+.sil-kicker small{font-size:11px}
+.radSheet summary{font-size:15px}
+.radDetail{flex-wrap:wrap;gap:4px}
+.radFact{gap:9px}
+}
+@media(max-width:390px){.radFact strong{font-size:14px}.radFact small{font-size:12px}.radFact b{font-size:16px}.tabs button,.tabs button[aria-selected=true]{font-size:9.5px}#radNav button{padding-inline:9px}}
+@media(max-width:345px){.radFact i{display:none}.radTitle h1{font-size:22px}.tabs button,.tabs button[aria-selected=true]{font-size:9px}}
+
+@media(min-width:721px){.tab-short{display:none}}
+@media(max-width:720px){.tabs button:hover:not([aria-selected=true]){background:none}.tabs button[aria-selected=true]{background:#e5eeff}}
+.radSummary h2{letter-spacing:-.7px}
+.sil-map .sil-heat div:hover{outline:none}
 </style>
 </head>
 <body>
 <nav class="side" aria-label="Nawigacja">
-<a class="brand" href="#p-przeglad" aria-label="Portfel AI · Przegląd"><svg viewBox="0 0 34 32" fill="#ff954a"><path d="M10 2H33L28 9H5Z M6 12H29L24 19H1Z M10 22H33L28 29H5Z"/></svg>Silica</a>
-<div class="tabs" role="tablist" aria-label="Sekcje panelu" aria-orientation="horizontal">
+<a class="brand" href="#p-przeglad" aria-label="Portfel AI · Przegląd"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="12" fill="#145aff"/><path d="M12 8h16l-4 5H8Zm-1 8h15l-4 5H7Zm0 8h15l-4 5H7Z" fill="white"/></svg>Silica</a>
+<div class="tabs" role="tablist" aria-label="Sekcje panelu" aria-orientation="vertical">
 <button type="button" role="tab" id="t-przeglad" aria-controls="p-przeglad" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg>Przegląd</button>
+<button type="button" role="tab" id="t-analiza" aria-controls="p-analiza" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>Analiza</button>
 <button type="button" role="tab" id="t-portfel" aria-controls="p-portfel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="12" rx="2"/><path d="M6.5 5V3.5h7V5m-11 6h15m-9 0v2h3v-2"/></svg>Portfel AI</button>
 <button type="button" role="tab" id="t-rynek" aria-controls="p-rynek" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15l5-5 3 3 7-8"/><path d="M13 5h4v4"/></svg>Rynek</button>
-<button type="button" role="tab" id="t-proby" aria-controls="p-proby" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9M10 17V4M16 17v-6"/></svg>Próby</button>
-<button type="button" role="tab" id="t-analiza" aria-controls="p-analiza" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>Analiza</button>
-<button type="button" role="tab" id="t-newsy" aria-controls="p-newsy" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/></svg>Newsy</button>
-<button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg>Opcje i X</button>
+<button type="button" role="tab" id="t-proby" aria-controls="p-proby" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9M10 17V4M16 17v-6"/></svg>Strategie</button>
+<button type="button" role="tab" id="t-newsy" aria-controls="p-newsy" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/></svg><span class="tab-long">Wiadomości</span><span class="tab-short">Newsy</span></button>
+<button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg><span>Opcje<span class="tab-long"> i X</span></span></button>
 </div>
-<span class="side-foot"><span id="eastClock"></span><span class="sim">Symulacja</span></span>
+<span class="side-foot"><span id="eastClock"></span><span class="sim" id="walletShort">Symulacja</span></span>
 </nav>
 <main>
 
@@ -419,7 +656,7 @@ html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 <section id="p-przeglad" role="tabpanel" aria-labelledby="t-przeglad" tabindex="0">
 <h1 class="page-title" hidden>Przegląd</h1>
 <header class="sil-intro">
-<div id="die" aria-hidden="true"></div>
+
 <div class="sil-tag">Rynek USA</div>
 <h1>Półprzewodniki <span>AI</span></h1>
 <div class="sil-date" id="silDate"></div>
@@ -544,16 +781,7 @@ html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 
 <!-- Próby: szczegóły -->
 <section id="p-proby" role="tabpanel" aria-labelledby="t-proby" tabindex="0" hidden>
-<h1 class="page-title">Próby</h1>
-<section class="card" id="proba-a-filtr" aria-labelledby="studyATitle">
-<div class="card-header"><h2 id="studyATitle">A2 · Z filtrem otwarcia</h2></div>
-<div id="studyAMetrics"></div><div id="studyAChecks"></div>
-</section>
-<section class="card" id="proba-d" aria-labelledby="studyDTitle">
-<div class="card-header"><h2 id="studyDTitle">D · Próba śródsesyjna</h2><small class="meta" id="studyAsOf"></small></div>
-<p class="meta">D sprawdza 10 spółek. Wycena i stop na żywo. Sygnały z zamkniętych świec 5 min.</p><div class="metrics counters" id="studyDMetrics"></div><div id="studyPositions"></div>
-<details class="trial-details"><summary>Oceny newsów w D</summary><div id="studyNews"></div></details>
-</section>
+<h1 class="page-title">Strategie</h1>
 <section class="card" aria-labelledby="trials-detail-title">
 <div class="card-header"><div><h2 id="trials-detail-title">Trzy próby papierowe</h2><small class="meta" id="trialStart"></small></div></div>
 <div id="trialCurrent" class="metrics counters"></div>
@@ -569,6 +797,15 @@ html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 <div class="stat"><b id="fNext">—</b><span>Następny krok A/B/C</span></div>
 </div>
 </details>
+</section>
+<section class="card" id="proba-a-filtr" aria-labelledby="studyATitle">
+<div class="card-header"><h2 id="studyATitle">A2 · Z filtrem otwarcia</h2></div>
+<div id="studyAMetrics"></div><div id="studyAChecks"></div>
+</section>
+<section class="card" id="proba-d" aria-labelledby="studyDTitle">
+<div class="card-header"><h2 id="studyDTitle">D · Próba śródsesyjna</h2><small class="meta" id="studyAsOf"></small></div>
+<p class="meta">D sprawdza 10 spółek. Sygnały z zamkniętych świec pięciominutowych.</p><div class="metrics counters" id="studyDMetrics"></div><div id="studyPositions"></div>
+<details class="trial-details"><summary>Oceny newsów w D</summary><div id="studyNews"></div></details>
 </section>
 <details class="trial-details" id="trialArchive"><summary>Archiwum A/B/C i prognozy</summary>
 <section class="card" aria-labelledby="counters-title">
@@ -594,15 +831,12 @@ html{scroll-padding-top:82px;scrollbar-color:#353b45 #0b0d10}
 
 <!-- Analiza -->
 <section id="p-analiza" role="tabpanel" aria-labelledby="t-analiza" tabindex="0" hidden>
-<h1 class="page-title">Analiza</h1>
-<section class="card" id="analiza">
-<div class="research-top"><div><h2>Analiza i katalizatory</h2><p id="researchDate" class="meta"></p></div><select id="researchSymbol" aria-label="Spółka do analizy" hidden></select></div>
+<div class="radTitle"><div><h1>Analiza spółki</h1><p id="researchDate" class="meta"></p></div><select id="researchSymbol" aria-label="Spółka do analizy" hidden></select></div>
 <div id="researchBody"></div>
-</section>
 </section>
 
 <section id="p-newsy" role="tabpanel" aria-labelledby="t-newsy" tabindex="0" hidden>
-<h1 class="page-title">Newsy</h1>
+<h1 class="page-title">Wiadomości</h1>
 <section class="card" id="aktualnosci"><div class="card-header"><div><h2>Newsy spółek</h2><small id="newsReadAt" class="meta"></small></div>
 <select id="newsSymbol" aria-label="Filtruj wiadomości według spółki"><option value="">Wszystkie spółki</option></select></div><div id="headlines"></div></section>
 </section>
@@ -639,10 +873,10 @@ if(d.solPaused){
     $('trials-detail-title').textContent='A i C · Bieżące pozycje'
 }
 const quotes = d.market ?? {}
-const colors = ['#ff9953','#75b2fc','#57e2b6','#f5bd78','#ef91cf']
+const colors = ['#145aff','#66839d','#00885e','#f5bd78','#ef91cf']
 // Kolory i krótkie nazwy prób (te same na Przeglądzie i w zakładce Próby).
 const variantStyle = {
-    rule: {label:'A · Reguła', mark:'A', color:'#75b2fc'},
+    rule: {label:'A · Reguła', mark:'A', color:'#66839d'},
     research: {label:'B · AI', mark:'B', color:'#9d84ff'},
     sector: {label:'C · SMH', mark:'C', color:'#f5bd78'},
 }
@@ -756,7 +990,7 @@ function drawStockMinis(area) {
         for(const row of [.25,.5,.75]){
             ctx.beginPath();ctx.moveTo(0,height*row);ctx.lineTo(width,height*row);ctx.stroke()
         }
-        const color=value>=series[0].price?'#57e2b6':'#ff7890'
+        const color=value>=series[0].price?'#00885e':'#ff7890'
         const gradient=ctx.createLinearGradient(0,0,0,height)
         gradient.addColorStop(0,color+'40')
         gradient.addColorStop(1,color+'00')
@@ -1031,45 +1265,6 @@ function sessionCutoff(now){
     while(!isWeekday(day)) day=previous(day)
     return day
 }
-// Ilustracja wektorowa układu scalonego. Ścieżki są dekoracyjne.
-function drawDie(){
-    let traces='',pins='',gates=''
-    for(let i=0;i<18;i++){
-        const a=i*6-51, x=103+(i*19)%72, l=x+90+(i*43)%162, y=a+((i%3)-1)*24
-        traces+='<path d="M66 '+a+' H'+x+' l'+Math.abs(y-a)+' '+(y-a)+' H'+l+'" fill="none" stroke="'+(i%4?'#b66235':'#ffb064')+'" stroke-width="'+(i%4?.8:1.55)+'" opacity="'+(i%4?.53:.9)+'"/><circle cx="'+l+'" cy="'+y+'" r="2" fill="#ff9851"/>'
-        pins+='<rect x="70" y="'+(a*1.25-1.6)+'" width="13" height="3.3" rx=".7" fill="url(#pin)"/>'
-    }
-    for(let x=0;x<9;x++) for(let y=0;y<9;y++){
-        const lit=(x*21+y*17+x*y)%11
-        gates+='<rect x="'+(x*11-49)+'" y="'+(y*11-49)+'" width="9.4" height="9.4" fill="rgb('+(80+lit*15)+','+(38+lit*6)+',22)" stroke="#ffac59" stroke-opacity=".48" stroke-width=".5"/>'
-    }
-    const four=s=>[0,90,180,270].map(a=>'<g transform="rotate('+a+')">'+s+'</g>').join('')
-    const block=(w,z,h,top,edge)=>'<g transform="translate(0 '+z+')"><path d="M-'+w+' 0L0 '+w*.51+' '+w+' 0v'+h+'L0 '+(w*.51+h)+' -'+w+' '+h+'Z" fill="'+edge+'" stroke="#8b4626" stroke-width=".65"/><path d="M-'+w+' 0L0 '+w*.51+' '+w+' 0 0 -'+w*.51+'Z" fill="'+top+'" stroke="#ff9d53" stroke-width=".9"/></g>'
-    $('die').innerHTML=`<svg viewBox="0 0 650 200" preserveAspectRatio="xMidYMid slice">
-    <defs><radialGradient id="silLight"><stop stop-color="#ff761b" stop-opacity=".43"/><stop offset="1" stop-color="#e65709" stop-opacity="0"/></radialGradient>
-    <linearGradient id="pin"><stop stop-color="#9f4821"/><stop offset=".5" stop-color="#ffcf88"/><stop offset="1" stop-color="#944123"/></linearGradient>
-    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#804126"/><stop offset=".44" stop-color="#251914"/><stop offset=".74" stop-color="#4c2b1d"/><stop offset="1" stop-color="#131317"/></linearGradient>
-    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#a5684d" opacity=".42"/></pattern>
-    <filter id="silGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <rect width="650" height="200" fill="url(#dots)"/>
-    <g transform="translate(370 98) scale(.91)">
-    <ellipse rx="290" ry="138" fill="url(#silLight)"/>
-    <g transform="matrix(.92 .47 -.92 .47 0 19)">${four(traces)}</g>
-    ${block(145,10,8,'#281e1a','#1a1514')}
-    <g transform="matrix(.92 .47 -.92 .47 0 9)">${four(pins)}</g>
-    ${block(129,2,7,'url(#metal)','#2e1a13')}
-    ${block(124,-2,4,'#29170c','#ff8d36')}
-    <path d="M-124 0L0 63 124 0" fill="none" stroke="#ff6300" stroke-width="7" filter="url(#silGlow)"/>
-    ${block(124,-12,10,'url(#metal)','#291a12')}
-    <g transform="matrix(.92 .47 -.92 .47 0 -12)">${four(pins.replaceAll('x="70"','x="53"'))}</g>
-    ${block(97,-20,8,'#211912','#d7752c')}
-    <g transform="matrix(.92 .47 -.92 .47 0 -21)">${gates}</g>
-    ${block(56,-27,6,'#251813','#f48435')}
-    <path d="M-55 -27L0 1 55 -27 0 -55Z" fill="none" stroke="#ff9139" filter="url(#silGlow)" stroke-width="4"/>
-    <g transform="matrix(.94 .48 -.94 .48 0 -27)" fill="#ffb365">${[0,1,2].map(i=>'<path transform="translate(0 '+(-12+i*9)+')" d="M-16 0H16L11 6H-21Z"/>').join('')}</g>
-    </g></svg>`
-}
-drawDie()
 function startSilica(){
     const chips=d.usBoard.rows.filter(x=>x.benchmark==='SMH')
     const names={NVDA:['NVIDIA','#a8e650','NV'],AMD:['Advanced Micro Devices','#ff826e','A'],MU:['Micron Technology','#6eacff','μ'],AVGO:['Broadcom','#ff687c','B'],MRVL:['Marvell Technology','#c197ff','M'],SNDK:['Sandisk','#ff8050','S'],INTC:['Intel','#5ac8ff','i']}
@@ -1089,11 +1284,12 @@ function startSilica(){
         const ys=series(s).slice(-22).map(a=>a[1])
         if(ys.length<2)return '<span>—</span>'
         const lo=Math.min(...ys),hi=Math.max(...ys)
-        const c=ys.at(-1)>=ys[0]?'#51d9aa':'#fc727c'
+        const c=ys.at(-1)>=ys[0]?'#00966b':'#e13e5a'
         const path=ys.map((y,i)=>(i?'L':'M')+(w*i/(ys.length-1)).toFixed(2)+' '+(4+(h-9)*(hi-y)/(hi-lo||1)).toFixed(2)).join('')
         return `<svg class="sil-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp${s}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".26"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${path} V${h}H0Z" fill="url(#sp${s})"/><path d="${path}" fill="none" stroke="${c}" stroke-width="1.55" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
     }
     const p=d.livePortfolio
+    $('walletShort').innerHTML='Portfel AI · USD<b>'+fmt(p?.equity)+'</b><small>'+(d.solPaused?'Symulacja wstrzymana':'Portfel wirtualny')+'</small>'
     const wallet='<div class="sil-tile sil-wallet"><div class="sil-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M4 7V5l13-3v4m4 5h-6v5h6"/></svg>Portfel AI</div><strong>'+fmt(p?.equity)+' <small>USD</small></strong><div class="sil-note" style="color:var(--accent-ink)">'+(d.solPaused?'Symulacja wstrzymana':p?'Stan z '+safe(time(p.updatedAt)):'Brak zapisu')+'</div></div>'
     $('silKpi').innerHTML=wallet+[['SMH','Półprzewodniki'],['QQQ','Nasdaq 100'],['SPY','S&P 500']].map(([s,name])=>'<div class="sil-tile" title="Wykres z ostatniego miesiąca. Zmiana za ostatnią sesję."><div class="sil-kicker">'+s+'<small>'+name+'</small></div><strong>'+fmt(valid(s)?quotes[s].close:null)+'</strong><div class="sil-note">'+percentage(valid(s)?quotes[s].day:null)+'</div>'+sparkline(s)+'</div>').join('')
     $('silBreadth').innerHTML='<span class="sil-flex"><span>Silniejsze od SMH</span><b>'+d.usBoard.above+' / '+d.usBoard.covered+'</b></span><div>'+chips.map(r=>'<i title="'+r.symbol+'" style="background:'+(r.relative==null?'#343942':r.relative>0?'var(--mint)':r.relative<0?'var(--red)':'#868b97')+'"></i>').join('')+'</div>'
@@ -1116,7 +1312,7 @@ function startSilica(){
         const prices=pairs.map(r=>r[1])
         const summary=(label,value)=>'<div>'+label+'<strong>'+value+'</strong></div>'
         $('silSummary').innerHTML=summary('Min. zamknięcia',fmt(Math.min(...prices)))+summary('Maks. zamknięcia',fmt(Math.max(...prices)))+summary('Względem SMH',fmt(100*(points.at(-1)[1]-points.at(-1)[2]))+' pp')
-        const orange='#ff984f',blue='#89afff'
+        const orange='#175aff',blue='#929eb3'
         const legend=(s,c,n)=>'<span><i style="background:'+c+'"></i>'+s+'<b>'+pct(n)+'</b></span>'
         $('silLegend').innerHTML=legend(active,orange,points.at(-1)[1])+legend('SMH',blue,points.at(-1)[2])+'<span class="sil-mute">'+(points.length-1)+' sesji</span>'
         const w=plot.clientWidth,h=plot.clientHeight, width=w-58, height=h-42
@@ -1129,7 +1325,7 @@ function startSilica(){
         let grid=''
         for(let v=lo;v<hi+.5*unit;v+=unit){
             const yy=y(v),label=+(100*v).toFixed(2)
-            grid+='<path d="M4 '+yy+'h'+width+'" stroke="'+(label?'#2a2f36':'#51565e')+'" stroke-dasharray="3 4"/><text x="'+(w-1)+'" y="'+(yy+4)+'" text-anchor="end">'+label+'%</text>'
+            grid+='<path d="M4 '+yy+'h'+width+'" stroke="'+(label?'#dce1ea':'#a6b0c1')+'" stroke-dasharray="3 4"/><text x="'+(w-1)+'" y="'+(yy+4)+'" text-anchor="end">'+label+'%</text>'
         }
         const count=Math.min(w<500?3:6,points.length)
         for(let i=0;i<count;i++){
@@ -1137,7 +1333,7 @@ function startSilica(){
             grid+='<text x="'+x(k)+'" y="'+(h-5)+'" text-anchor="'+(i===0?'start':i===count-1?'end':'middle')+'">'+dt(points[k][0])+'</text>'
         }
         const end=x(points.length-1), last=y(points.at(-1)[1])
-        plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#979fab" font-size="11.5"><defs><linearGradient id="silShade" x2="0" y2="1"><stop stop-color="${orange}" stop-opacity=".24"/><stop offset="1" stop-color="${orange}" stop-opacity=".008"/></linearGradient></defs>${grid}<path d="${line(1)}V${height+10}H4Z" fill="url(#silShade)"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${line(2)}" stroke="${blue}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${line(1)}" stroke="${orange}" stroke-width="2.6"/></g><circle cx="${end}" cy="${last}" r="8" fill="${orange}" opacity=".18"/><circle cx="${end}" cy="${last}" r="4" fill="${orange}"/><g id="silAim"></g></svg><div id="silTip" hidden></div>`
+        plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" fill="#5f697b" font-size="11.5"><defs><linearGradient id="silShade" x2="0" y2="1"><stop stop-color="${orange}" stop-opacity=".24"/><stop offset="1" stop-color="${orange}" stop-opacity=".008"/></linearGradient></defs>${grid}<path d="${line(1)}V${height+10}H4Z" fill="url(#silShade)"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${line(2)}" stroke="${blue}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${line(1)}" stroke="${orange}" stroke-width="2.6"/></g><circle cx="${end}" cy="${last}" r="8" fill="${orange}" opacity=".18"/><circle cx="${end}" cy="${last}" r="4" fill="${orange}"/><g id="silAim"></g></svg><div id="silTip" hidden></div>`
         let index=points.length-1
         function peek(i){
             index=Math.min(points.length-1,Math.max(0,i))
@@ -1151,7 +1347,12 @@ function startSilica(){
         plot.onpointerleave=plot.onblur=()=>{$('silAim').innerHTML='';$('silTip').hidden=true}
         plot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();peek(index+(e.key==='ArrowRight'?1:-1))}}
     }
-    for(const b of $('silRows').children)b.onclick=()=>{active=b.dataset.id;chart()}
+    for(const b of $('silRows').children)b.onclick=()=>{
+        active=b.dataset.id
+        const pick=$('researchSymbol')
+        if([...pick.options].some(o=>o.value===active)){pick.value=active;renderResearch()}
+        chart()
+    }
     for(const b of $('silPicks').children)b.onclick=()=>{period=+b.dataset.n;chart()}
     new ResizeObserver(chart).observe(plot)
     chart()
@@ -1290,7 +1491,7 @@ if (d.fear) {
 const indexSymbols = ['SPY','QQQ','SMH']
 const kospiSymbol = '^KS11'
 const indexNames = {SPY:'S&P 500', QQQ:'Nasdaq 100', SMH:'Półprzewodniki', [kospiSymbol]:'Korea Południowa'}
-const indexColors = {SPY:'#75b2fc', QQQ:'#9d84ff', SMH:'#57e2b6', [kospiSymbol]:'#f5bd78'}
+const indexColors = {SPY:'#66839d', QQQ:'#9d84ff', SMH:'#00885e', [kospiSymbol]:'#f5bd78'}
 for (const symbol of [...indexSymbols, kospiSymbol]) {
     const button = document.createElement('button')
     const q = quotes[symbol]
@@ -1467,7 +1668,7 @@ function plot(id,series,format,offset=0,palette=colors) {
     ctx.font = fontSize+'px system-ui'
     const values = series.flatMap(points => points.map(point => point[1]))
     const dates = [...new Set(series.flatMap(points => points.map(point => point[0])))].sort()
-    ctx.fillStyle = '#9a9cb0'
+    ctx.fillStyle = '#657086'
     if (!dates.length) {
         ctx.fillText('Brak danych do wykresu.',8,h/2)
         return
@@ -1481,7 +1682,7 @@ function plot(id,series,format,offset=0,palette=colors) {
     const x = new Map(dates.map((date,i) => [date,left+i*Math.max(0,right-left)/Math.max(1,dates.length-1)]))
     for (const n of axisValues) {
         ctx.beginPath()
-        ctx.strokeStyle = 'rgba(255,255,255,.06)'
+        ctx.strokeStyle = '#e6e9f1'
         ctx.moveTo(left,y(n))
         ctx.lineTo(right,y(n))
         ctx.stroke()
@@ -1590,28 +1791,25 @@ function chartRisk(){
 }
 
 
+let pinnedSymbol='',radDays=63,radObserver
+try{pinnedSymbol=localStorage.getItem('silica-favorite')||''}catch{}
 function renderResearch() {
     const report = d.research
     if (!report?.symbols?.length) {
-        $('researchDate').textContent = 'Raport badawczy pojawi się po uruchomieniu przeglądu edge.'
+        $('researchDate').textContent = 'Brak raportu spółek. Wygeneruj go poleceniem node papier.mjs edge --zapisz.'
         return
     }
     $('researchDate').textContent = 'Odczyt ' + time(report.at) + ' · Sesja do ' + report.cutoff
     const picker = $('researchSymbol')
     if (!picker.options.length) {
-        for (const symbol of report.symbols) picker.add(new Option(quoteLabel(symbol), symbol))
+        for (const symbol of report.symbols) picker.add(new Option(symbol+' · '+(stockLogoNames[symbol]??symbol),symbol))
+        if(report.symbols.includes(pinnedSymbol))picker.value=pinnedSymbol
         picker.hidden = false
     }
     const row = report.research[picker.value]
-    const benchmark = quotes[row.symbol]?.currency === 'KRW' ? 'KOSPI' : 'SMH'
+    const benchmark = quotes[row.symbol]?.currency === 'KRW' ? 'KOSPI' : (d.usBoard.rows.find(x=>x.symbol===row.symbol)?.benchmark??'SMH')
     const relative = row.technicals?.relatives?.[benchmark]
-    const market = report.regime
-    const chip = (label, value) => metric(safe(label),safe(value))
-    const cards = [
-        chip('Względem ' + benchmark + ' · 20 sesji',pct(relative?.relative[20])),
-        chip('ATR 14 / cena',pct(row.technicals?.atrPct).replace('+','')),
-        chip('Od maksimum 52 tyg.',pct(row.technicals?.fromHigh252)),
-    ].join('')
+    const market = report.regime??{}
     const wider = [
         'VIX − VIX3M ' + fmt(market.vixFrontMinus3m) + ' pkt',
         '10Y USA ' + fmt(market.tnx?.value) + '%',
@@ -1639,7 +1837,7 @@ function renderResearch() {
         ' · '+link(stats.source,'Raport')+'</p>' : ''
     const forecast = row.estimates
     const eps = forecast ? '<h3 style="margin-top:12px">Konsensus EPS · '+safe(forecast.currency ?? 'USD')+'</h3><div class="scroll"><table class="research-table">'+
-        '<thead><tr><th>Okres</th><th>Dziś</th><th>30 dni temu</th><th>90 dni temu</th><th>Analitycy</th></tr></thead><tbody>'+
+        '<thead><tr><th>Okres</th><th>W dniu raportu</th><th>30 dni temu</th><th>90 dni temu</th><th>Analitycy</th></tr></thead><tbody>'+
         forecast.periods.filter(period => period.annual).map(period =>
             '<tr>'+td(safe(period.period.replace('Current Year','Bieżący FY').replace('Next Year','Następny FY')))+
             td(fmt(period.current))+td(forecast.basisWarning?'—':fmt(period.history[30]))+
@@ -1649,8 +1847,7 @@ function renderResearch() {
     const dated = seq(row.datedEvidence, item => '<span class="date-inline">'+safe(item.date)+'</span>'+link(item.url,item.text))
     const filings = seq(row.filings?.rows.slice(0,3), item => '<span class="date-inline">'+safe(item.filingDate)+
         '</span>'+link(item.url,item.form+(item.items.length?' · '+item.items.join(', '):'')))
-    const calendar = seq(report.calendar.filter(item => item.symbol === 'Rynek' || item.symbol === row.symbol), item => '<span class="date-inline">'+safe(item.date)+'</span>'+link(item.url,item.text))
-    const videos = seq(Object.values(report.videos).flatMap(feed => feed.items.slice(0,2)), item =>
+    const videos = seq(Object.values(report.videos??{}).flatMap(feed => feed.items.slice(0,2)), item =>
         '<span class="date-inline">'+safe(item.publishedAt?.slice(0,10) ?? '')+'</span>'+link(item.url,item.title))
     const test = row.symbol === 'MU' ? report.study?.study : null
     const caseStudy = test ? '<h3>Test warunku cenowego MU</h3><div class="scroll"><table class="research-table">'+
@@ -1658,17 +1855,149 @@ function renderResearch() {
         Object.entries(test).map(([days,t])=>'<tr>'+td(days)+td(t.signal.count)+td(pct(t.signal.median))+
         td(Number.isFinite(t.signal.medianExcess)?fmt(t.signal.medianExcess*100)+' p.p.':'—')+td(pct(t.unconditional.median))+'</tr>').join('')+
         '</tbody></table></div><p class="meta">* Mediana różnicy po kosztach. Baza to okna bez warunku wejścia. Test historyczny obejmuje warunek cenowy.</p>' : ''
-    const warnings = Object.entries(report.errors).flatMap(([group, issue]) =>
+    const warnings = Object.entries(report.errors??{}).flatMap(([group, issue]) =>
         typeof issue === 'object' ? Object.keys(issue).map(key => group+' '+key) : [group])
     const issuer = row.issuer ? '<p class="meta">'+link(row.issuer,'Relacje inwestorskie')+'</p>' : ''
-    $('researchBody').innerHTML = '<p class="meta">'+wider+'</p><div class="metrics">'+cards+'</div>'+signal+issuer+
-        (warnings.length ? '<p class="warning">'+safe('Brak odczytu: '+warnings.join(' · '))+'</p>' : '')+
-        '<div class="research-stack" style="margin-top:14px"><div class="research-sub">'+scenarios+
-        eps+'<h3>Wnioski do sprawdzenia</h3>'+fundamentals+(dated||'<p class="meta">Brak zapisanej tezy dla spółki.</p>')+
-        (filings?'<details><summary>Ostatnie dokumenty SEC</summary>'+filings+'</details>':'')+
-        (caseStudy?'<div style="margin-top:13px">'+caseStudy+'</div>':'')+'</div><div class="research-sub">'+
-        '<h3>Kalendarz</h3>'+(calendar||'<p class="meta">Brak nadchodzących dat w dzienniku.</p>')+
-        (videos?'<details><summary>Materiały wideo</summary>'+videos+'</details>':'')+'</div></div>'
+    const q=quotes[row.symbol], id=row.symbol, stamp=row.daily?.date??row.technicals?.date??report.cutoff
+    const price=row.daily?.close??row.technicals?.close, change=row.daily?.day
+    const currency=q?.currency??'USD'
+    const title=({MU:'Micron Technology',AVGO:'Broadcom',MRVL:'Marvell Technology',META:'Meta Platforms',INTC:'Intel',SNDK:'SanDisk',NBIS:'Nebius Group',NVDA:'NVIDIA',AMD:'AMD',MSFT:'Microsoft'})[id]??stockLogoNames[id]??id
+    const dt=(day,mode='short')=>day?new Date(day+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:mode,year:'numeric',timeZone:'UTC'}):'—'
+    const present=Number.isFinite
+    const delta=present(change)&&change!==-1?price-price/(1+change):null
+    const ref=quotes[benchmark==='KOSPI'?'^KS11':benchmark]
+    const vs=present(change)&&stamp===ref?.date&&present(ref.day)?(change-ref.day)*100:null
+    const v=row.daily?.volumeRatio, atr=row.technicals?.atrPct, low=s?.priorLow, high=s?.priorHigh
+    const tone=n=>n>0?'pos':n<0?'neg':''
+    const pp=n=>present(n)?(n>0?'+':'')+fmt(n)+' pp':'—'
+    const lineIcon=path=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true"><path d="'+path+'"/></svg>'
+    const arrow=lineIcon('M6 18 18 6M7 6h11v11')
+    const facts=(icon,label,number,hint,color='')=>'<div class="radFact"><i>'+lineIcon(icon)+'</i><div><strong>'+label+'</strong><small>'+hint+'</small></div><b class="'+color+'">'+number+'</b></div>'
+    const calendarList=(report.calendar??[]).filter(a=>a.symbol===id||a.symbol==='Rynek').sort((a,b)=>a.date.localeCompare(b.date))
+    const events=calendarList.filter(a=>a.date>=stamp)
+    const event=events.find(a=>a.symbol===id)??events[0]
+    const signText=price<low?'Kurs zamknął się '+fmt(low-price)+' '+currency+' poniżej minimum poprzedniej sesji':price>high?'Kurs zamknął się '+fmt(price-high)+' '+currency+' powyżej maksimum poprzedniej sesji':'Kurs zamknął się w zakresie poprzedniej sesji'
+    const seriesOf=asset=>(asset?.series??[]).filter(([date,val])=>date<=stamp&&val>0)
+    const own=seriesOf(q), other=new Map(seriesOf(ref))
+    const aligned=own.filter(([date])=>other.has(date))
+    const latest=[...(row.datedEvidence??[])].filter(x=>x.date<=stamp).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3)
+    const evidence=latest.map(x=>'<a class="radLink" href="'+safe(x.url)+'" target="_blank" rel="noopener"><div><small>'+dt(x.date)+'</small><strong>'+safe(x.text)+'</strong></div>'+arrow+'</a>').join('')
+    const sheet=(label,content)=>content?'<details class="radSheet"><summary>'+label+'</summary><div>'+content+'</div></details>':''
+    const epsNow=forecast?.periods?.find(x=>x.annual)
+    const detail=(label,value)=>'<div class="radDetail"><span>'+label+'</span><b>'+value+'</b></div>'
+    const panels=[
+        ['W skrócie', '<div class="radLower"><article class="radCard"><h2>Co warto śledzić</h2>'+(evidence||'<p class="meta">W raporcie nie ma zapisanych czynników dla tej spółki.</p>')+
+            '<button type="button" class="radAction" id="companyNews">Wiadomości o spółce '+arrow+'</button></article>'+
+            '<article class="radCard"><h2>Ryzyko i poziomy</h2>'+
+            detail('Średni zakres ruchu (ATR)',present(row.technicals?.atr14)?fmt(row.technicals.atr14)+' '+currency:'—')+
+            detail('Od maksimum z 52 tygodni',pct(row.technicals?.fromHigh252))+
+            detail('Minimum poprzedniej sesji',fmt(low)+' '+currency)+detail('Maksimum poprzedniej sesji',fmt(high)+' '+currency)+
+            (present(low)&&present(high)&&present(price)?'<div class="radExplain">'+signText+'.</div>':'')+'</article></div>'],
+        ['Wycena', '<article class="radCard"><h2>Wyniki i oczekiwania</h2><div class="radNumbers">'+
+            (stats?detail('Roczne przychody',fmt(stats.values.revenue.value/1e9)+' mld USD'):'')+
+            (present(stats?.fcf)?detail('Wolne przepływy pieniężne',fmt(stats.fcf/1e9)+' mld USD'):'')+
+            (epsNow?detail('Oczekiwany EPS · rok bieżący',fmt(epsNow.current)+' '+safe(forecast.currency??'USD')):'')+
+            '</div>'+fundamentals+(eps||'<p class="meta">Brak konsensusu analityków.</p>')+
+            (scenarios?'<div class="radExplain">Poniższe wyceny wynikają z założeń o zyskach i mnożnikach. Nie są cenami docelowymi.</div>'+scenarios:'')+'</article>'],
+        ['Kalendarz', '<article class="radCard"><h2>Wydarzenia w raporcie</h2>'+(calendarList.map(x=>'<a class="radLink" href="'+safe(x.url)+'" target="_blank" rel="noopener"><div><small>'+dt(x.date,'long')+' · '+safe(x.symbol)+'</small><strong>'+safe(x.text)+'</strong></div>'+arrow+'</a>').join('')||'<p>Brak wydarzeń w tej migawce.</p>')+'</article>'],
+        ['Dane i źródła','<article class="radCard"><h2>Dokumenty i metodologie</h2><p class="meta">Odczyt '+safe(time(report.at))+' · Warszawa</p>'+issuer+
+            (warnings.length?'<p class="warning">Brak odczytu · '+safe(warnings.join(', '))+'</p>':'')+
+            sheet('Ostatnie dokumenty SEC',filings)+sheet('Zapisane obserwacje',dated)+sheet('Materiały wideo',videos)+
+            sheet('Rynek i wskaźniki makro',wider)+sheet('Historyczny test wybicia',caseStudy)+
+            sheet('Siła względna i sygnał techniczny',detail('Zmiana relacji kursu do '+benchmark+' przez 20 sesji',pct(relative?.relative?.[20]))+signal+'<p class="meta">Sygnał oznacza wynik reguły historycznej. Nie oznacza złożenia zlecenia.</p>')+'</article>']
+    ]
+    const dateStatus=stamp===sessionCutoff(new Date())?'Zamknięcie':'Archiwum'
+    $('researchDate').classList.add('radDate')
+    $('researchDate').dataset.fresh=String(dateStatus!=='Archiwum')
+    $('researchDate').textContent=dateStatus+' · '+dt(stamp,'long')
+    $('researchBody').innerHTML=`
+    <div class="radGrid">
+    <article class="radCard radHero">
+      <div class="radHead"><div class="radMark">${id==='MU'?'<span>μ</span>':safe(id.slice(0,2))}</div><div><h2>${safe(title)}</h2><small>${safe(id)} · ${safe(d.usBoard.rows.find(x=>x.symbol===id)?.segment??currency)}</small></div>
+      <button id="radPin" type="button" aria-label="Ustaw jako domyślną spółkę" title="Ustaw jako domyślną spółkę">${lineIcon('m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9Z')}</button></div>
+      <div class="radPrice">${fmt(price)} <span>${currency}</span></div>
+      <div class="radChange"><b class="${tone(change)}">${change<0?'↘ ':change>0?'↗ ':''}${pct(change)}</b> ${present(delta)?(delta>0?'+':'')+fmt(delta)+' '+currency+' · ':''}ostatnia sesja</div>
+      <div id="radChart" tabindex="0" aria-label="Zmiany kursu spółki i benchmarku, użyj strzałek"></div>
+      <div class="radRange">${[[5,'1T'],[21,'1M'],[63,'3M'],[126,'6M'],[252,'1R']].map(([n,label])=>'<button type="button" data-days="'+n+'">'+label+'</button>').join('')}</div>
+      <div id="radLegend"></div>
+    </article>
+    <aside class="radAside">
+    <article class="radCard radSummary"><h2>Co wyróżnia tę sesję</h2>
+    ${facts('M4 17 10 11 14 15 21 6M15 6h6v6','Siła względna','<span>'+pp(vs)+'</span>',vs===null?'Brak wspólnej sesji':vs<0?'Słabiej od '+benchmark+' w tej sesji':vs>0?'Lepiej od '+benchmark+' w tej sesji':'Taki sam wynik',tone(vs))}
+    ${facts('M5 19v-5M12 19V5M19 19V9','Wolumen',present(v)?fmt(v)+'×':'—','Wobec średniej z 20 sesji')}
+    ${facts('M2 12h5l3-8 4 16 3-8h5','Zmienność kursu',pct(atr).replace('+',''),'ATR z 14 sesji / cena')}
+    </article>
+    <button class="radEvent" id="radEvent" type="button">
+      <span class="radEventTop">${lineIcon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 11h18')}${event?'W kalendarzu · '+safe(event.symbol):'Kalendarz'}<span>↗</span></span>
+      <strong>${event?dt(event.date,'long'):'Brak terminu'}</strong>
+      <span>${event?safe(event.text):'Sprawdź daty zapisane w raporcie'}</span>
+    </button>
+    </aside></div>
+    <div id="radNav" class="radNav">${panels.map(([label],i)=>'<button data-section="'+i+'">'+label+'</button>').join('')}</div>
+    <div id="radContent"></div>`
+    function section(i){
+        for(const b of $('radNav').children)b.setAttribute('aria-pressed',String(+b.dataset.section===i))
+        $('radContent').innerHTML=panels[i][1]
+        if($('companyNews')) $('companyNews').onclick=()=>{
+            if(!Array.from(newsFilter.options).some(o=>o.value===id)) newsFilter.add(new Option(id,id))
+            newsFilter.value=id;renderHeadlines();showTab('newsy',{top:true})
+        }
+    }
+    for(const b of $('radNav').children)b.onclick=()=>section(+b.dataset.section)
+    section(0)
+    $('radEvent').onclick=()=>{section(2);$('radNav').scrollIntoView({block:'start'})}
+    const pin=$('radPin')
+    const markPin=()=>pin.setAttribute('aria-pressed',String(pinnedSymbol===id))
+    markPin()
+    pin.onclick=()=>{pinnedSymbol=pinnedSymbol===id?'':id;try{localStorage.setItem('silica-favorite',pinnedSymbol)}catch{}markPin()}
+    const pairs=aligned.at(-1)?.[0]===stamp?aligned:[]
+    const chart=$('radChart')
+    function paint(){
+        if(!chart.clientWidth)return
+        for(const b of $('researchBody').querySelectorAll('[data-days]')) b.setAttribute('aria-pressed',String(radDays===+b.dataset.days))
+        const data=pairs.slice(-radDays-1)
+        if(data.length<2){chart.textContent='Za mało wspólnych notowań do porównania.';return}
+        const points=data.map(([day,close])=>[day,close/data[0][1]-1,other.get(day)/other.get(data[0][0])-1,close])
+        const n=points.length-1, W=chart.clientWidth, H=chart.clientHeight,w=W-55,h=H-41
+        const values=points.flatMap(r=>r.slice(1,3))
+        const high=Math.max(...values),low=Math.min(...values)
+        const step=Math.max(.005,Math.ceil((high-low)*50)/200), y0=Math.floor(low/step)*step, y1=Math.max(y0+step,Math.ceil(high/step)*step)
+        const X=i=>4+i*w/n,Y=v=>10+h*(y1-v)/(y1-y0)
+        const path=j=>points.map((a,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(a[j]).toFixed(2)).join('')
+        let grid=''
+        for(let v=y0;v<=y1+.1*step;v+=step){
+            const y=Y(v)
+            grid+='<path d="M4 '+y+'h'+w+'" stroke="#e7eaf0" stroke-dasharray="3 4"/><text x="'+W+'" y="'+(y+4)+'" text-anchor="end">'+(+(100*v).toFixed(2))+'%</text>'
+        }
+        const ticks=W<470?3:5
+        for(let i=0;i<ticks;i++){
+            const k=Math.round(n*i/(ticks-1))
+            grid+='<text x="'+X(k)+'" y="'+(H-4)+'" text-anchor="'+(!i?'start':i===ticks-1?'end':'middle')+'">'+dt(points[k][0]).replace(/\s\d{4}.*$/,'')+'</text>'
+        }
+        const ax=X(n),ay=Y(points[n][1])
+        chart.innerHTML=`<svg width="${W}" height="${H}" fill="#687182" font-size="12">
+        <defs><linearGradient id="radBlue" x2="0" y2="1"><stop stop-color="#2965ff" stop-opacity=".21"/><stop offset="1" stop-color="#2965ff" stop-opacity=".005"/></linearGradient></defs>
+        ${grid}<path d="${path(1)}V${h+10}H4Z" fill="url(#radBlue)"/>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${path(2)}" stroke="#99a3b6" stroke-dasharray="5 5" stroke-width="2"/><path d="${path(1)}" stroke="#175aff" stroke-width="3"/></g>
+        <circle cx="${ax}" cy="${ay}" r="8" fill="#175aff" opacity=".14"/><circle cx="${ax}" cy="${ay}" r="4" fill="#175aff"/><g id="radAim"></g></svg><div id="radHint" hidden></div>`
+        $('radLegend').innerHTML='<span>'+safe(id)+' <b>'+pct(points[n][1])+'</b></span><span>'+benchmark+' <b>'+pct(points[n][2])+'</b></span><small>'+n+' sesji</small>'
+        let k=n
+        function peek(i){
+            k=Math.max(0,Math.min(n,i))
+            const [date,a,b,price]=points[k],x=X(k),tip=$('radHint')
+            $('radAim').innerHTML=`<path d="M${x} 5V${h+11}" stroke="#909bac" stroke-dasharray="3 3"/><circle cx="${x}" cy="${Y(a)}" r="5" fill="#175aff"/><circle cx="${x}" cy="${Y(b)}" r="4" fill="#8d96ab"/>`
+            tip.innerHTML=dt(date)+'<br><b>'+fmt(price)+' '+currency+'</b><br>'+safe(id)+' '+pct(a)+'<br>'+benchmark+' '+pct(b)
+            tip.hidden=false;tip.style.left=Math.max(0,x+tip.offsetWidth+15>W?x-tip.offsetWidth-12:x+12)+'px'
+        }
+        chart.onpointerdown=chart.onpointermove=e=>peek(Math.round((e.clientX-chart.getBoundingClientRect().left-4)*n/w))
+        chart.onpointerleave=chart.onblur=()=>{$('radAim').innerHTML='';$('radHint').hidden=true}
+        chart.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();peek(k+(e.key==='ArrowRight'?1:-1))}}
+    }
+    for(const b of $('researchBody').querySelectorAll('[data-days]'))b.onclick=()=>{radDays=+b.dataset.days;paint()}
+    radObserver?.disconnect()
+    radObserver=new ResizeObserver(paint)
+    radObserver.observe(chart)
+    paint()
 }
 $('researchSymbol').addEventListener('change',renderResearch)
 renderResearch()
@@ -1912,6 +2241,10 @@ window.addEventListener('resize',redraw)
 
 // Nawigacja zakładkami (pasek boczny). Wykresy (canvas) mierzą szerokość przy rysowaniu,
 // więc po odsłonięciu zakładki trzeba je przerysować: redraw().
+const tabMedia=matchMedia('(max-width:1130px)')
+function orientTabs(){document.querySelector('.tabs').setAttribute('aria-orientation',tabMedia.matches?'horizontal':'vertical')}
+tabMedia.addEventListener('change',orientTabs)
+orientTabs()
 const tabs = [...document.querySelectorAll('[role="tab"]:not([hidden])')]
 function showTab(key, options = {}) {
     const tab = $('t-' + key)
@@ -1923,6 +2256,10 @@ function showTab(key, options = {}) {
         $(item.getAttribute('aria-controls')).hidden = !active
     }
     if (options.focus) tab.focus()
+    if (matchMedia('(max-width:1130px)').matches) {
+        const nav=tab.parentElement
+        nav.scrollLeft=tab.offsetLeft-(nav.clientWidth-tab.offsetWidth)/2
+    }
     if (options.top) window.scrollTo({top: 0, behavior: 'instant'})
     if (options.hash !== false) try { history.replaceState(null, '', '#p-' + key) } catch {}
     redraw()
@@ -1968,7 +2305,7 @@ function markStudyLive() {
     const books=window.paperTrialsD?.books??{}
     const at=books.news?.at??books.market?.at
     const tick=Date.parse(window.paperTrialsD?.tickAt)
-    $('studyAsOf').textContent=(at?'Świeca '+localClock.format(new Date(at)):'')+
+    $('studyAsOf').textContent=!at?'Brak bieżącej wyceny':(at?'Świeca '+localClock.format(new Date(at)):'')+
         (Number.isFinite(tick)&&Date.now()-tick<30000?' · Stop na żywo':' · Stop ze świec 5 min')
     for(const [id,row] of Object.entries(books)){
         let equity=row.equity
@@ -2066,6 +2403,14 @@ pollNewTrials()
 setInterval(pollNewTrials,1000)
 setInterval(markStudyLive,1000)
 window.addEventListener('hashchange', route)
-if (!route()) showTab('przeglad', {hash: false})
+for(const key of ['rynek','proby','newsy','obserwowane']){
+    const h=$('p-'+key).querySelector('h1')
+    const line=document.createElement('div')
+    line.className='radHintLine'
+    line.textContent=({rynek:'Kursy zamknięcia i porównanie instrumentów',proby:'Wyniki symulacji na wirtualnych środkach',newsy:'Nagłówki ze źródeł zewnętrznych',obserwowane:'Dane giełdowe i niezweryfikowane komentarze'})[key]
+    if(d.cutoff!==sessionCutoff(new Date())&&d.cutoff)line.innerHTML+='<span class="radTag">Migawka · '+safe(d.cutoff)+'</span>'
+    h.after(line)
+}
+if (!route()) showTab(d.research?.symbols?.length?'analiza':'przeglad', {hash: false})
 </script>
 </body></html>
