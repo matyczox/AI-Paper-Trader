@@ -34,7 +34,7 @@ const events=[n('QUIET_VRT',t(-45),t(-44),['VRT']),
 const earnings={observedAt:iso(t(-35)),events:[{symbol:'MU',date:day,phase:'po sesji',status:'potwierdzony przez emitenta'},
     {symbol:'NVDA',date:nextDay,phase:'przed sesją',status:'prognoza Nasdaq'}]}
 const engine=createIntradayEngine({source,history,calendar,live:true,events,context:{earningsCalendar:earnings}})
-const data={earningsCalendar:earnings,errors:{funding:'Syntetyczny brak danych'},newsCount:45,
+const data={earningsCalendar:earnings,errors:{sec:'Syntetyczny brak danych'},newsCount:45,
     supplemental:{at:iso(t(-35)),sources:{optionSignals:[
         {symbols:['MU'],id:'OPTION-MU'},{symbols:['NVDA'],id:'OPTION-NVDA'}],social:[{handle:'test'}]},research:{MU:{recentFilings:[{form:'4'}]},NVDA:{recentFilings:[]}}}}
 const book={engine:engine.newState(),wake:[]}
@@ -66,7 +66,7 @@ assert.equal(check.candles.MU.length,3)
 assert.equal(check.candles.MU.at(-1)[4],110)
 assert.ok(check.news.some(row=>row.id==='MU_BREAK'))
 assert.ok(!check.news.some(row=>row.id==='FUTURE'))
-assert.equal(check.sourceErrors.funding,'Syntetyczny brak danych')
+assert.equal(check.sourceErrors.sec,'Syntetyczny brak danych')
 console.log('2. W trakcie sesji: świece 5m i wiadomość widoczne dopiero po faktycznym odczycie, wraz z brakami źródeł.')
 const missed=check.feedback.results.find(row=>row.symbol==='MU')
 const avoided=check.feedback.results.find(row=>row.symbol==='NVDA')
@@ -94,7 +94,7 @@ const options={cwd:tmpdir(),invoke:async(role,prompt)=>{
         assert.ok(details.earnings.some(row=>row.symbol===details.id))
         assert.ok(details.supplemental.research)
         assert.deepEqual(details.supplemental.sources.optionSignals.map(item=>item.id),['OPTION-'+details.id])
-        assert.equal(details.sourceErrors.funding,'Syntetyczny brak danych')
+        assert.equal(details.sourceErrors.sec,'Syntetyczny brak danych')
         return {model:'gpt-6-luna',reasoningEffort:'max',thread:'test-'+details.id,
             reply:{assessment:'Weryfikacja pakietu '+details.id,sourceIds:['price','earnings']}}
     }
@@ -321,7 +321,7 @@ console.log('K8. Digest kandydatów dla Sola: '+small.length+' znaków przy 4 ka
 {
     const dir=join(root,'powtorki/2026-11-16-sol-xhigh-5m/odtworzenie/')
     const rd=file=>JSON.parse(readFileSync(file,'utf8').replace(/^﻿/,''))
-    const replay=createIntradayEngine({source:rd(dir+'bars.json'),history:rd(dir+'inputs.json').data,funding:rd(dir+'funding-hourly.json'),
+    const replay=createIntradayEngine({source:rd(dir+'bars.json'),history:rd(dir+'inputs.json').data,
         events:rd(dir+'events.json'),context:rd(join(root,'powtorki/dane/2026-11-16-kontekst-5m.json'))})
     const saved=rd(join(root,'powtorki/2026-11-16-sol-xhigh-5m/decyzje.json')).log
     let state=replay.newState()

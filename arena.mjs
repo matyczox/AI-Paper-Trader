@@ -25,7 +25,7 @@ export const protocol = Object.freeze({
     test: 'test znaków na tygodniowych sumach różnic (jednostronny, dokładny rozkład dwumianowy)',
 })
 export const protectedFiles = Object.freeze(['arena.mjs', 'intraday-engine.mjs', 'sesje.mjs', 'kierunek.mjs'])
-const configJson = new Set(['x-obserwowane.json', 'hiper-obserwowane.json', 'substack-obserwowane.json', 'wariant.json'])
+const configJson = new Set(['x-obserwowane.json', 'substack-obserwowane.json', 'wariant.json'])
 const configOther = new Set(['papier.cmd', 'widok.html', 'jak-to-dziala.html'])
 const generated = new Set(['panel.html', 'WNIOSKI.md', 'BACKLOG.md'])
 export const frozenName = name => !generated.has(name) &&

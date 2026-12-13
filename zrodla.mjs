@@ -101,59 +101,6 @@ export async function fundamentals(symbol, now) {
 const num = value => value === null || value === '' || value === undefined || typeof value === 'boolean' ?
     null : Number.isFinite(Number(value)) ? Number(value) : null
 
-function asArray(value) {
-    if (Array.isArray(value)) return value
-    if (typeof value !== 'string') return []
-    try { return JSON.parse(value) } catch { return [] }
-}
-
-export function decodeContracts(payload, now) {
-    return (payload.events ?? []).flatMap(event => {
-        if (!validSlug.test(event.slug ?? '') || typeof event.title !== 'string') return []
-        const contracts = (event.markets ?? []).flatMap(market => {
-            const expiration = new Date(market.endDate)
-            if (!market.active || market.closed || +expiration <= +now || !Number.isFinite(+expiration) ||
-                typeof market.question !== 'string') return []
-            const outcomes = asArray(market.outcomes)
-            if (outcomes.length !== 2 || outcomes[0] !== 'Yes' || outcomes[1] !== 'No') return []
-            const prices = asArray(market.outcomePrices)
-            const bid = num(market.bestBid)
-            const ask = num(market.bestAsk)
-            const quote = bid !== null && ask !== null && bid >= 0 && ask <= 1 && ask >= bid
-            const spread = quote ? ask - bid : null
-            const implied = quote ? (bid + ask) / 2 : num(prices[0])
-            if (implied === null || implied < 0 || implied > 1) return []
-            const liquidity = num(market.liquidityNum ?? market.liquidity)
-            const volume24h = num(market.volume24hr)
-            const updated = new Date(market.updatedAt)
-            const age = +now - +updated
-            const flags = []
-            if (!quote) flags.push('brak pełnego bid/ask')
-            if (liquidity === null || liquidity < 10_000) flags.push('płynność poniżej 10 000 USD lub brak odczytu')
-            if (spread !== null && spread > 0.05) flags.push('spread powyżej 5 p.p.')
-            if (!Number.isFinite(age) || age < -120_000 || age > 86_400_000) flags.push('czas aktualizacji poza zakresem')
-            return [{ question: market.question, event: event.title, source: 'https://polymarket.com/event/' + event.slug,
-                endDate: expiration.toISOString(), resolutionSource: market.resolutionSource || null,
-                rules: typeof market.description === 'string' ? market.description : null, liquidity, volume24h,
-                updatedAt: Number.isFinite(+updated) ? updated.toISOString() : null,
-                implied, bid: quote ? bid : null, ask: quote ? ask : null, spread,
-                method: quote ? 'midpoint bid/ask' : 'cena Yes od dostawcy',
-                usable: flags.length === 0, flags }]
-        })
-        return contracts.length ? [{ title: event.title, source: 'https://polymarket.com/event/' + event.slug,
-            contracts: contracts.slice(0, 18) }] : []
-    })
-}
-
-export async function predictionMarkets(query, now) {
-    const url = 'https://gamma-api.polymarket.com/public-search?' + new URLSearchParams({
-        q: query, events_status: 'active', limit_per_type: '4', search_profiles: 'false', search_tags: 'false',
-    })
-    return { query, source: 'https://docs.polymarket.com/api-reference/search/search-markets-events-and-profiles',
-        observedAt: now.toISOString(), events: decodeContracts(JSON.parse(await download(url)), now),
-        interpretation: 'Procent opisuje cenę kontraktu na wskazane zdarzenie. Próg płynności i spreadu to filtry jakości odczytu.' }
-}
-
 function xmlText(text) {
     const entities = { amp: '&', gt: '>', lt: '<', quot: '"', apos: "'" }
     return text.replace(/&(amp|gt|lt|quot|apos);/g, (_, key) => entities[key])

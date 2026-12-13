@@ -111,10 +111,8 @@ function sourceOf(url) {
         symbol = path.match(/\/([A-Z0-9]+)_History\.csv$/)?.[1] ?? null
     } else if (host.endsWith('cnn.io') || host.endsWith('fgscore.com')) name = 'fear_greed'
     else if (host.endsWith('sec.gov')) name = 'sec'
-    else if (host.endsWith('polymarket.com')) name = 'polymarket'
     else if (host.endsWith('youtube.com') || host === 'youtu.be') name = 'youtube'
     else if (host.endsWith('substack.com')) name = 'substack'
-    else if (host.endsWith('hyperliquid.xyz')) name = 'hyperliquid'
     else if (host === 'x.com' || host.endsWith('twitter.com') || host === 'teapawt.org') name = 'x'
     return { name, host, path, symbol }
 }

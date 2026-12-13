@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const syntax = 'Składnia: papier wariant lista | papier wariant nowy ID "hipoteza" [bazowy]'
 const validName = /^[a-z0-9][a-z0-9-]{0,47}$/
 export const configs = new Set(['papier.cmd', 'OCENIAJACY.md', 'widok.html', 'jak-to-dziala.html',
-    'x-obserwowane.json', 'hiper-obserwowane.json', 'substack-obserwowane.json'])
+    'x-obserwowane.json', 'substack-obserwowane.json'])
 const sha256 = contents => createHash('sha256').update(contents).digest('hex')
 const projectFolder = dirname(fileURLToPath(import.meta.url))
 const readJson = file => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''))

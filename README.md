@@ -2,6 +2,8 @@
 
 Symulator transakcji na akcjach z panelem HTML. Porównuje decyzje AI z regułami mechanicznymi i wynikami sektora na wirtualnych środkach.
 
+Symulowane zlecenia dotyczą wyłącznie akcji spółek. Indeksy, ETF-y i opcje giełdowe dostarczają kontekstu do analizy. Starsze eksperymenty w WNIOSKI.md dokumentują również wycofane źródła danych.
+
 ## Uruchomienie
 
 Użyj Node.js 24. W katalogu projektu wyświetl listę poleceń, a następnie pobierz dane i wygeneruj panel.

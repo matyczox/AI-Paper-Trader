@@ -311,7 +311,7 @@ footer details{border:0}
 <button type="button" role="tab" id="t-proby" aria-controls="p-proby" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9M10 17V4M16 17v-6"/></svg>Próby</button>
 <button type="button" role="tab" id="t-analiza" aria-controls="p-analiza" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>Analiza</button>
 <button type="button" role="tab" id="t-newsy" aria-controls="p-newsy" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/></svg>Newsy</button>
-<button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg>Opcje, X, HL</button>
+<button type="button" role="tab" id="t-obserwowane" aria-controls="p-obserwowane" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2"/></svg>Opcje i X</button>
 </div>
 <span class="side-foot">Symulacja<br>USD</span>
 </nav>
@@ -482,9 +482,9 @@ footer details{border:0}
 <select id="newsSymbol" aria-label="Filtruj wiadomości według spółki"><option value="">Wszystkie spółki</option></select></div><div id="headlines"></div></section>
 </section>
 
-<!-- Opcje, X, Hyperliquid -->
+<!-- Opcje i X -->
 <section id="p-obserwowane" role="tabpanel" aria-labelledby="t-obserwowane" tabindex="0" hidden>
-<h1 class="page-title">Opcje, X, HL</h1>
+<h1 class="page-title">Opcje i X</h1>
 <section class="card" id="opcje" aria-labelledby="optionTitle">
 <div class="card-header"><div><h2 id="optionTitle">Alerty opcyjne i komentarze</h2><small class="meta" id="optionReadAt">Źródło X · wykonania wymagają potwierdzenia giełdowego</small></div>
 <select id="optionSymbol" aria-label="Filtruj alerty opcyjne według spółki"><option value="">Wszystkie spółki</option></select></div>
@@ -495,10 +495,6 @@ footer details{border:0}
 <section class="card" id="x-feed">
 <div class="card-header"><div><h2>Obserwowane na X</h2><small class="meta" id="xReadAt"></small></div></div>
 <div id="xPosts"></div>
-</section>
-<section class="card" id="hyperliquid-feed">
-<div class="card-header"><div><h2>Hyperliquid</h2><small class="meta" id="hlReadAt"></small></div></div>
-<div id="hlAccounts"></div>
 </section>
 </div>
 </section>
@@ -756,9 +752,9 @@ function renderLive(view) {
     const warnings=[stale||overdue?'Wyświetlone kwoty pochodzą z ostatniego zapisu portfela.':null,v.error,...gaps].filter(Boolean)
     $('liveError').hidden=!warnings.length
     $('liveError').textContent=warnings.join(' · ')
-    const sources=Object.entries(v.sourceHealth??{})
-    const labels={news:'Newsy spółek',macro:'Rynek i makro',sec:'Komunikaty SEC',funding:'Funding',history:'Notowania dzienne',
-        quotes:'Świece 5 min',earnings:'Kalendarz wyników',report:'Raport spółek',x:'X',options:'Alerty opcyjne',polymarket:'Polymarket',substack:'Substack',hyperliquid:'Hyperliquid'}
+    const labels={news:'Newsy spółek',macro:'Rynek i makro',sec:'Komunikaty SEC',history:'Notowania dzienne',
+        quotes:'Świece 5 min',earnings:'Kalendarz wyników',report:'Raport spółek',x:'X',options:'Alerty opcyjne',substack:'Substack',consensus:'Konsensus'}
+    const sources=Object.entries(v.sourceHealth??{}).filter(([id])=>Object.hasOwn(labels,id))
     const problems=sources.filter(([,h])=>h.status!=='ok').length
     $('liveSources').hidden=!sources.length
     $('liveSourcesLabel').textContent='Źródła danych'+(problems?' · problemy z odczytem ('+problems+')':'')
@@ -1172,30 +1168,6 @@ const socialPosts = (social?.accounts ?? []).map(group =>
 ).join('')
 $('xPosts').innerHTML = socialError + socialPosts +
     (!socialPosts&&!socialError?'<p class="meta">Brak wpisów w ostatnim odczycie.</p>':'')
-const hiper = d.hyperliquid
-if (hiper?.at) $('hlReadAt').textContent = 'Publiczne dane portfeli · odczyt ' + time(hiper.at)
-const hiperContent = (hiper?.accounts ?? []).map(account => {
-    if (!account.address) {
-        return '<div class="research-sub"><h3>' + safe(account.label) + '</h3>' +
-            '<span class="trial-pill">Oczekuje na publiczny adres 0x</span>' +
-            (account.profileSource ? '<p class="meta">' + link(account.profileSource,'Wpis autora o Liquid') + '</p>' : '') + '</div>'
-    }
-    const positions = account.positions.map(p => '<li><strong>' + safe(p.coin + ' · ' + p.side) + '</strong>' +
-        '<br><small class="meta">' + safe('Wejście '+fmt(p.entry)+' · rozmiar '+fmt(p.size)+
-        (p.leverage===null?'':' · '+p.leverage+'×')+' · otwarty PnL '+fmt(p.unrealizedPnl)) + '</small></li>').join('')
-    const fills = account.fills.slice(0,5).map(f => '<li><strong>' + safe(f.coin+' · '+(f.direction??f.side??'wykonanie')) +
-        '</strong><br><small class="meta">' + safe(time(f.at)+' · '+fmt(f.size)+' po '+fmt(f.price)) + '</small></li>').join('')
-    const limited = Object.keys(account.errors).length ? '<p class="warning">' +
-        safe('Częściowy odczyt · '+Object.keys(account.errors).join(', ')) + '</p>' : ''
-    return '<div class="research-sub"><h3>' + safe(account.label) + '</h3><p class="meta">' +
-        link(account.explorer,'Portfel w eksploratorze') + ' · ' + safe(account.attribution) + '</p>' + limited +
-        '<details open><summary>Pozycje perp</summary>' + (positions ? '<ul class="line-list">'+positions+'</ul>' :
-        '<p class="meta">Brak pozycji w zwróconych danych.</p>') + '</details>' +
-        '<details><summary>Ostatnie wykonania</summary>' + (fills ? '<ul class="line-list">'+fills+'</ul>' :
-        '<p class="meta">Brak wykonań w odczycie.</p>') + '</details></div>'
-}).join('')
-$('hlAccounts').innerHTML = hiper?.error ? '<p class="meta">'+safe(hiper.error)+'</p>' :
-    hiperContent || '<p class="meta">Brak portfeli na liście.</p>'
 for (const symbol of Object.keys(quotes)) $('symbol').add(new Option(quoteLabel(symbol),symbol))
 
 // ===== Wykresy =====
@@ -1397,14 +1369,6 @@ function renderResearch() {
     const filings = seq(row.filings?.rows.slice(0,3), item => '<span class="date-inline">'+safe(item.filingDate)+
         '</span>'+link(item.url,item.form+(item.items.length?' · '+item.items.join(', '):'')))
     const calendar = seq(report.calendar.filter(item => item.symbol === 'Rynek' || item.symbol === row.symbol), item => '<span class="date-inline">'+safe(item.date)+'</span>'+link(item.url,item.text))
-    const contracts = report.prediction.filter(feed => !feed.query.toLowerCase().includes('micron') || row.symbol === 'MU').flatMap(feed => {
-        const choices = feed.events[0]?.contracts ?? []
-        return [...choices].sort((a,b) => Number(b.usable)-Number(a.usable) || b.implied-a.implied).slice(0,2)
-    })
-    const odds = seq(contracts, item => '<strong>'+pct(item.implied).replace('+','')+'</strong> '+link(item.source,item.question)+
-        '<br><small class="meta">'+safe('Spread ' + (Number.isFinite(item.spread) ? fmt(item.spread*100)+' p.p.' : '—')+
-        ' · płynność '+fmt(item.liquidity)+' USD')+'</small>'+
-        (item.flags.length ? '<br><small class="status-label">'+safe(item.flags.join(' · '))+'</small>' : ''))
     const videos = seq(Object.values(report.videos).flatMap(feed => feed.items.slice(0,2)), item =>
         '<span class="date-inline">'+safe(item.publishedAt?.slice(0,10) ?? '')+'</span>'+link(item.url,item.title))
     const test = row.symbol === 'MU' ? report.study?.study : null
@@ -1423,7 +1387,6 @@ function renderResearch() {
         (filings?'<details><summary>Ostatnie dokumenty SEC</summary>'+filings+'</details>':'')+
         (caseStudy?'<div style="margin-top:13px">'+caseStudy+'</div>':'')+'</div><div class="research-sub">'+
         '<h3>Kalendarz</h3>'+(calendar||'<p class="meta">Brak nadchodzących dat w dzienniku.</p>')+
-        (odds?'<details open><summary>Polymarket</summary><p class="meta">Ceny kontraktów według warunków zdarzenia.</p>'+odds+'</details>':'')+
         (videos?'<details><summary>Materiały wideo</summary>'+videos+'</details>':'')+'</div></div>'
 }
 $('researchSymbol').addEventListener('change',renderResearch)

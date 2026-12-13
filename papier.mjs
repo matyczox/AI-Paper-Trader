@@ -60,16 +60,22 @@ async function download(url, { timeout = 16, agent = 'Mozilla/5.0', maxBuffer = 
     return stdout
 }
 
+// Yahoo używa sufiksu waluty dla par, np. BTC-USD. Typ instrumentu sprawdzamy też w odpowiedzi.
+export function checkSymbol(symbol) {
+    if (/-(?:[A-Z]{3}|USDT|USDC)$|=/.test(symbol)) throw new Error('Dostępne są wyłącznie akcje, ETF-y i indeksy.')
+}
+
 async function equity(symbol, usCutoff, now, { from, priorSeries } = {}) {
+    checkSymbol(symbol)
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) +
         (from ? '?period1=' + Date.parse(from + 'T00:00:00Z') / 1000 + '&period2=' + Math.ceil(+now / 1000) : '?range=2y') +
         '&interval=1d&events=div%2Csplits'
     const result = JSON.parse(await download(url, { quiet: true })).chart.result?.[0]
     const currency = instruments[symbol]?.currency ?? 'USD'
     const korean = currency === 'KRW'
-    if (result?.meta.symbol !== symbol || result.meta.currency !== currency ||
+    if (result?.meta.symbol !== symbol || !['EQUITY', 'ETF', 'INDEX'].includes(result.meta.instrumentType) || result.meta.currency !== currency ||
         (korean && result.meta.exchangeTimezoneName !== seoulZone)) {
-        throw new Error('Nieprawidłowy symbol lub waluta')
+        throw new Error('Nieobsługiwany typ instrumentu, symbol lub waluta')
     }
     const dateFormat = korean ? seoulDate : nyDate
     const openTime = korean ? seoulOpen : regularOpen
@@ -269,7 +275,7 @@ function archiveCandles(data, now, fetchedAt = now.toISOString()) {
 
 // Migawka rynek.json: archiwum-rynku/<cutoff>_<HHMMSS UTC>.json, bez nadpisywania; pomijana, gdy treść poza polem
 // `updated` jest taka sama jak w ostatniej migawce dla tego cutoff. Poza `updated` pomijamy też czasy odczytu
-// social.at i hyperliquid.at (równe chwili uruchomienia; bez tego każda migawka różniłaby się o te dwa pola).
+// social.at, który zmienia się przy każdym pobraniu.
 function archiveMarket(text, cutoff, updated) {
     const stamp = new Date(updated).toISOString().slice(11, 19).replaceAll(':', '')
     const file = 'archiwum-rynku/' + cutoff + '_' + stamp + '.json'
@@ -277,7 +283,6 @@ function archiveMarket(text, cutoff, updated) {
         const copy = JSON.parse(value)
         delete copy.updated
         if (copy.social) delete copy.social.at
-        if (copy.hyperliquid) delete copy.hyperliquid.at
         return JSON.stringify(copy)
     }
     const earlier = existsSync(path('archiwum-rynku')) ?
@@ -417,6 +422,12 @@ function readStopStudies() {
     return saved.symbol ? { [saved.symbol + '/' + saved.benchmark]: saved } : saved
 }
 
+// Starsze migawki zostają na dysku. Nie przenoś wycofanych źródeł do panelu.
+const retiredFields = new Set(['hyperliquid','perps','perp','funding','polymarket','prediction'])
+export function encodePanel(data) {
+    return JSON.stringify(data, (key, value) => retiredFields.has(key) ? undefined : value).replace(/</g, '\\u003c')
+}
+
 function renderPanel(snapshot = json(path('rynek.json'))) {
     const { paper, paperError, reviews, ...market } = snapshot
     // Wersja główna to folder projektu albo, po awansie w arenie, kopia pretendenta.
@@ -443,7 +454,7 @@ function renderPanel(snapshot = json(path('rynek.json'))) {
     const revision=createHash('sha256').update(template)
         .update(JSON.stringify([market.updated,solPaused,data.trials,data.arena,retailTrial,retailObservation])).digest('hex')
     data.panelVersion=revision
-    const encoded = JSON.stringify(data).replace(/</g, '\\u003c')
+    const encoded = encodePanel(data)
     save('panel.html', template.replace('<!-- DANE -->', () => encoded))
     const revisionFile='panel-wersja.js', script='window.paperPanelVersion='+JSON.stringify(revision)+';\n'
     if(!existsSync(path(revisionFile)) || readFileSync(path(revisionFile),'utf8')!==script) save(revisionFile,script)
@@ -460,16 +471,16 @@ function panelQuote(symbol, quote, kospi) {
 }
 
 async function refresh(now, editTrials) {
-    const [{ news, nextSession }, { watchX }, { watchHyperliquid }, options] = await Promise.all([
-        import('./odczyt.mjs'), import('./x.mjs'), import('./hiper.mjs'), import('./opcje.mjs'),
+    const [{ news, nextSession }, { watchX }, options] = await Promise.all([
+        import('./odczyt.mjs'), import('./x.mjs'), import('./opcje.mjs'),
     ])
     const plan = existsSync(path(planFile)) ? readPlans(json, path) : null
     const windows = trialWindows(now)
     for (const [symbol, date] of Object.entries(plan ? planWindows(plan, now) : {})) {
         if (!windows[symbol] || date < windows[symbol]) windows[symbol] = date
     }
-    const [{ cutoff, data, errors, fetchedAt }, latestNews, social, hyperliquid] = await Promise.all([
-        marketData(tickers, now, true, { windows }), news(observedStocks, 4, now), watchX(now), watchHyperliquid(),
+    const [{ cutoff, data, errors, fetchedAt }, latestNews, social] = await Promise.all([
+        marketData(tickers, now, true, { windows }), news(observedStocks, 4, now), watchX(now),
     ])
     const previous = existsSync(path('rynek.json')) ? json(path('rynek.json')) : null
     const market = Object.fromEntries(tickers.filter(symbol => data[symbol])
@@ -481,7 +492,7 @@ async function refresh(now, editTrials) {
     const stopStudies = readStopStudies()
     const result = { updated: now.toISOString(), cutoff, market, startEquity: cashAtStart, research, trials,
         VIX: data.VIX, VXN: data.VXN, fear: data['Fear & Greed'],
-        errors, latestNews, social, hyperliquid, optionFlow, stopStudies,
+        errors, latestNews, social, optionFlow, stopStudies,
         health: (() => {
             // Stan systemu dla paska statusu w panelu (tylko z wartości już policzonych w tym odświeżeniu).
             let chain
@@ -528,10 +539,6 @@ async function refresh(now, editTrials) {
 
 async function main() {
     const [command = 'pomoc', inputFile, ...extra] = process.argv.slice(2)
-    if (['hyperliquid', 'hl-obserwuj'].includes(command)) {
-        const { hyperCommand } = await import('./hiper.mjs')
-        return hyperCommand(process.argv.slice(2))
-    }
     if (command === 'arena') {
         if (inputFile === 'detal') {
             const { retailArenaCommand } = await import('./detal-arena.mjs')
@@ -571,7 +578,7 @@ async function main() {
         const { xCommand } = await import('./x.mjs')
         return xCommand(process.argv.slice(2))
     }
-    if (['edge', 'dzwignia', 'fundamenty', 'filingi', 'wideo', 'material', 'polymarket', 'test', 'test-stop', 'test-koszyk', 'test-kierunki'].includes(command)) {
+    if (['edge', 'fundamenty', 'filingi', 'wideo', 'material', 'test', 'test-stop', 'test-koszyk', 'test-kierunki'].includes(command)) {
         const { researchCommand } = await import('./raport.mjs')
         return researchCommand(process.argv.slice(2))
     }

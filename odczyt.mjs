@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { download, indicators, json, marketData, path, stocks, tickers, observedStocks, researchSymbols } from './papier.mjs'
+import { download, indicators, json, marketData, checkSymbol, path, stocks, tickers, observedStocks, researchSymbols } from './papier.mjs'
 import { trialView } from './proby.mjs'
 import { logEvent, errorText, readEvents, summarizeEvents, currentRun } from './zdarzenia.mjs'
 import { regularOpen, sessionCutoff, isWeekday, nextDay, nextSession } from './sesje.mjs'
@@ -34,9 +34,6 @@ const help = [
     'papier x-obserwuj @konto             Dodaj konto do lokalnych przeglądów',
     'papier x-lista                       Pokaż listę obserwowanych kont X',
     'papier opcje [MU] --limit 30         Zapisane alerty i komentarze opcyjne z X',
-    'papier hyperliquid [@konto lub 0x]   Publiczne pozycje i wykonania Hyperliquid',
-    'papier dzwignia MU NVDA [--json]      Adresy z pozycjami >1× w próbie Hyperliquid XYZ',
-    'papier hl-obserwuj @konto 0x...      Podepnij publiczny adres do listy',
     'papier portfel [--json]              Stan głównego portfela AI',
     'papier intraday status | start      Stan lub uruchomienie portfela 5 min',
     'papier intraday wyceny [SYMBOL] [--odswiez]   P/E, rewizje EPS i przychodów oraz kurs spółek z pakietu Sola',
@@ -50,12 +47,11 @@ const help = [
     'papier plan-ai polityka <plik lub -> Zapisz propozycję instrukcji (nie zmienia bieżącej; wejście przez arenę)',
     'papier dziennik --limit 5            Dziennik ocen AI',
     'papier przeglad MU SNDK NBIS         Rynek, wybrane spółki, newsy i portfel',
-    'papier edge MU SNDK NBIS --zapisz    Research, technika, SEC, newsy i Polymarket',
+    'papier edge MU SNDK NBIS --zapisz    Research, technika, SEC, newsy',
     'papier fundamenty MU NBIS            Roczne dane ze sprawozdań SEC',
     'papier filingi MU SNDK               Najnowsze raporty i komunikaty SEC',
     'papier wideo MU                      Publiczne materiały z kanału spółki',
     'papier material <adres YouTube>      Data, autor, opis i języki napisów filmu',
-    'papier polymarket Micron earnings    Kontrakty, daty, bid/ask i płynność',
     'papier test MU                       Historyczny test bieżącego warunku cenowego',
     'papier test-kierunki [--zapisz]     Historyczne long/short z warunkiem SMH i bez niego',
     'papier wzorce test <plik> [--json] [--zapisz]   Sprawdź regułę (plik w wzorce-badania/) na 20 latach historii; --zapisz dopisuje do rejestru',
@@ -340,9 +336,7 @@ function decisionContext(market, report, until) {
         newsReactions: Object.fromEntries(Object.entries(report?.research ?? {})
             .filter(([, row]) => row.newsReactions).map(([symbol, row]) => [symbol, row.newsReactions])),
         capital: Object.fromEntries(Object.entries(report?.research ?? {})
-            .filter(([, row]) => row.capital).map(([symbol, row]) => [symbol, row.capital])),
-        perps: known(report?.perps?.observedAt) ? { venue: report.perps.venue, observedAt: report.perps.observedAt,
-            source: report.perps.source, method: report.perps.method } : null,
+            .filter(([, row]) => row.capital).map(([symbol, row]) => [symbol, { ownership: row.capital.ownership, leverage: row.capital.leverage, exchange: row.capital.exchange }])),
         optionSignals,
         headlines: trimNews(report?.marketNews),
         calendar: (report?.calendar ?? []).filter(event => event.symbol === 'Rynek'),
@@ -354,11 +348,9 @@ function decisionContext(market, report, until) {
             .map(({ title, url, publishedAt }) => ({ handle: account.handle, title, url, publishedAt }))),
         videos: Object.values(report?.videos ?? {}).flatMap(group => group.items
             .filter(item => known(item.publishedAt)).slice(0, 2).map(item => ({ ...item, channel: group.channel }))),
-        prediction: (report?.prediction ?? []).filter(feed => known(feed.observedAt)),
-        hyperliquid: known(report?.hyperliquid?.at) ? report.hyperliquid : null,
         errors: { companies: headlineFeed?.errors ?? {}, headlines: report?.errors?.marketNews ?? {},
             social: report?.social?.errors ?? {}, substack: report?.substack?.errors ?? {},
-            videos: report?.errors?.videos ?? {}, prediction: report?.errors?.prediction ?? {} },
+            videos: report?.errors?.videos ?? {} },
     }
 }
 
@@ -662,6 +654,7 @@ export async function readCommand(args) {
         }
         const symbol = rest[i].toUpperCase()
         if (!/^\^?[A-Z0-9][A-Z0-9.=-]{0,13}$/.test(symbol)) throw new Error('Nieprawidłowy symbol lub opcja: ' + rest[i])
+        checkSymbol(symbol)
         if (!symbols.includes(symbol)) symbols.push(symbol)
     }
     if ((['akcja', 'historia'].includes(command) && symbols.length !== 1) || symbols.length > counts[command]) {
@@ -676,13 +669,11 @@ export async function readCommand(args) {
         ['akcja', 'historia'].includes(command) ? symbols : []
 
     const needsNews = ['news', 'przeglad'].includes(command)
-    const [socialReader, hyperReader] = command === 'przeglad' ?
-        await Promise.all([import('./x.mjs'), import('./hiper.mjs')]) : []
-    const [market, feed, social, hyperliquid] = await Promise.all([
+    const socialReader = command === 'przeglad' ? await import('./x.mjs') : null
+    const [market, feed, social] = await Promise.all([
         (pullSymbols.length || includeRisk) ? marketData(pullSymbols, now, includeRisk) : null,
         needsNews ? news(symbols, Math.min(limit, 30), now) : null,
         socialReader ? socialReader.watchX(now) : null,
-        hyperReader ? hyperReader.watchHyperliquid(5) : null,
     ])
     const raw = market?.data ?? {}
     const report = { updatedAt: now.toISOString() }
@@ -699,7 +690,6 @@ export async function readCommand(args) {
     if (command === 'przeglad' && existsSync(path('rynek.json'))) report.trials = trialView(json(path('rynek.json')).trials)
     if (feed) report.news = feed
     if (social) report.social = social
-    if (hyperliquid) report.hyperliquid = hyperliquid
 
     if (outputJson) {
         console.log(JSON.stringify(report, null, 2))
@@ -716,7 +706,6 @@ export async function readCommand(args) {
         if (report.trials) printTrials(report.trials)
         if (report.news) printNews(report.news)
         if (report.social?.handles.length) socialReader.printFeed(report.social, 2)
-        if (report.hyperliquid?.accounts.length || report.hyperliquid?.error) hyperReader.printHyper(report.hyperliquid)
         for (const [name, problem] of Object.entries(report.errors ?? {})) console.log(name + ' · ' + problem)
     }
 

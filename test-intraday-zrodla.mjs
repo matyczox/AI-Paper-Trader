@@ -27,7 +27,7 @@ globalThis.feedFixture={
   macro:()=>sourceMode==='outage'?{groups:{},errors:{Fed:'simulated macro outage'}}:{groups:{Fed:{items:[]}},errors:{}},
   filing:()=>{if(sourceMode==='outage') throw new Error('simulated SEC outage'); return {rows:[]}},
 }
-globalThis.fetch=async ()=>{if(sourceMode==='outage') throw new Error('simulated funding outage'); return {ok:true,json:async()=>[{time:current,fundingRate:0.0001}]}}
+const requests=[]; globalThis.fetch=async url=>{requests.push(String(url)); throw Error('Nieoczekiwane żądanie')}
 const realNews=new URL('./intraday-news.mjs',import.meta.url).href
 const providers={
  './papier.mjs': 'export const marketData=async()=>globalThis.feedFixture.daily();export const download=async url=>globalThis.feedFixture.bars(url)',
@@ -45,7 +45,7 @@ const create=()=>createLiveFeed({closeSession:d=>regularOpen(d)+390*60000,firstD
 const feed=create()
 const read=(f,time,gaps=[])=>{current=time;return f.read(new Date(time),[prev,day],prev,gaps)}
 const during=await read(feed,+at)
-for(const key of ['news','macro','sec','funding','options']) {
+for(const key of ['news','macro','sec','options']) {
   assert.equal(during.health[key].status,'unavailable',key)
   assert.ok(during.errors[key],key)
 }
@@ -54,7 +54,7 @@ sourceMode='healthy'
 revision=10
 const gap={day,at:new Date((frame+300)*1000).toISOString(),symbols:['MU']}
 const healthy=await read(feed,+at+3600000,[gap])
-for(const key of ['news','macro','sec','funding','options']) {
+for(const key of ['news','macro','sec','options']) {
   assert.equal(healthy.health[key].status,'ok',key)
   assert.equal(healthy.errors[key],undefined,key)
   assert.equal(healthy.health[key].lastSuccessAt,new Date(current).toISOString(),key)
@@ -63,7 +63,7 @@ assert.equal(healthy.healthHistory.news[0].status,'unavailable')
 assert.equal(snapshots,2)
 assert.equal(healthy.extras.options.length,1)
 assert.equal(healthy.extras.x.length,2)
-assert.equal(healthy.funding.MU.length,1)
+assert.deepEqual(requests, [])
 assert.equal(backfillPrimary,1);assert.equal(backfillSecondary,1)
 assert.deepEqual(healthy.source.MU.byDay[day].map(x=>x.close),[100,102])
 afterRestart=true
@@ -71,5 +71,5 @@ const restart=await read(create(),current+60000,[gap])
 assert.deepEqual(restart.source.MU.byDay[day].map(x=>x.close),[100,102])
 assert.equal(restart.health.quotes.status,'unavailable')
 assert.equal(backfillSecondary,1)
-console.log('Awarie newsów, makro, SEC, opcji i fundingu były widoczne. Po powrocie zapisano ostatni udany odczyt. Raport odczytano ponownie.')
+console.log('Awarie newsów, makro, SEC i opcji były widoczne. Po powrocie zapisano ostatni udany odczyt. Raport odczytano ponownie.')
 console.log('Drugi serwer uzupełnił pominiętą świecę po niepełnej odpowiedzi HTTP 200. Po restarcie offline zachowano obie pierwotne ceny.')

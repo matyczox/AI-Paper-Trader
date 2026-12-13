@@ -42,7 +42,7 @@ Licznik przypadków z ostatnich 20 sesji, w których spółka z koszyka pobiła 
 
 ### 5. Karty zdarzeń — status: aktywna
 Dla istotnego zdarzenia ranking 10 spółek od najbardziej poszkodowanej do największego beneficjenta, zapisany przed następnym otwarciem. Rozliczenie: korelacja rang z nadwyżką po 5 sesjach.
-- Dodatkowy kontekst zdarzeń: publiczne zmiany udziałów z SEC i Nasdaq oraz odczyty fundingu i open interest dla dostępnych kontraktów Hyperliquid XYZ.
+- Dodatkowy kontekst zdarzeń obejmuje publiczne zmiany udziałów z SEC i Nasdaq.
 - Przykład formatu (niezweryfikowany, tylko ilustracja): ustawa o kosztach energii centrów danych.
 - Kryterium odrzucenia: średnia korelacja rang niedodatnia po co najmniej 10 zdarzeniach.
 
@@ -95,7 +95,6 @@ Reguły z wejściem lub wyjściem o konkretnej godzinie sesji (np. wejście o 10
 - Sprawdzić zakładkę Analiza w panelu z 10 spółkami.
 - Przetestować polecenie `ocena` z konsoli od początku do końca (na kopii folderu).
 - Obejrzeć w przeglądarce nowe wiersze postępu.
-- Filtr słów kluczowych dla konta @Polymarket na X.
 - Czytanie publicznych notatek Substacka.
 - Twarde limity w kodzie i plik-flaga pauzy (pomysły z cudzych botów).
 - Zadbać o brak limitu współbieżności w `news()`.

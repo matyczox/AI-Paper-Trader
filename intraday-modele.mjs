@@ -67,7 +67,7 @@ export async function modelDecision(engine,state,context,{cwd,invoke=invokeModel
             const prompt='Research papierowy z danymi odciętymi na godzinie pakietu. Nie używaj narzędzi. Zwróć wyłącznie JSON {"assessment":"fakty, znaczenie, luki i poziom pewności","sourceIds":["price"]}. Używaj identyfikatorów z evidenceIds tego pakietu. '+valuationInstruction+' Pytanie: '+question.question+'\n'+JSON.stringify({...packet,evidenceIds:allowed,
                 valuations,...(retail?{retail}:{}),sourceErrors:context.sourceErrors,sourceHealth:context.sourceHealth,sourceRefs,
                 supplemental:context.supplemental?{
-                    at:context.supplemental.at,sourceTimes:context.supplemental.sourceTimes,regime:context.supplemental.regime,prediction:context.supplemental.prediction,
+                    at:context.supplemental.at,sourceTimes:context.supplemental.sourceTimes,regime:context.supplemental.regime,
                     sources:context.supplemental.sources?{...context.supplemental.sources,
                         optionSignals:(context.supplemental.sources.optionSignals??[]).filter(row=>row.symbols?.includes(question.id))}:null,
                     research:context.supplemental.research?.[question.id]}:null})

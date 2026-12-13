@@ -20,11 +20,10 @@ const readJson = file => JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,
 const read = file => readJson(join(dir,file))
 const source = read('bars.json')
 const history = read('inputs.json').data
-const funding = read('funding-hourly.json')
 const context = contextFile==='-' ? {} : readJson(resolve(contextFile))
 assert.ok(contextFile==='-' || statePath.toLowerCase()!==resolve(contextFile).toLowerCase(), 'Stan wymaga odrębnego pliku.')
 const {newState,packet,brief,advance,apply,researchPacket,closedBars,currentDay,barCount,indexes,codes,time,iso} =
-    createIntradayEngine({source,history,funding,events:read('events.json'),context})
+    createIntradayEngine({source,history,events:read('events.json'),context})
 const round = x => Number.isFinite(x) ? Number(x.toFixed(2)) : null
 
 function load() {

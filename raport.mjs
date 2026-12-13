@@ -1,12 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs'
-import { commitAnalysis, cost, download, indicators, json, marketData, path, sessionCutoff, stocks, tickers, volatility, observedStocks, researchSymbols, locked, save, readStopStudies } from './papier.mjs'
+import { commitAnalysis, cost, download, indicators, json, marketData, checkSymbol, path, sessionCutoff, stocks, tickers, volatility, observedStocks, researchSymbols, locked, save, readStopStudies } from './papier.mjs'
 import { news, marketNews } from './odczyt.mjs'
 import { watchX } from './x.mjs'
 import { optionSummary } from './opcje.mjs'
-import { stockPerps, watchHyperliquid } from './hiper.mjs'
 import { watchSubstack } from './substack.mjs'
 import { breakoutTest, stopStudy, extendedTechnicals, relativeSnapshot, basketStudy } from './badanie.mjs'
-import { cik, filings, fundamentals, predictionMarkets, videos, videoInfo, estimates } from './zrodla.mjs'
+import { cik, filings, fundamentals, videos, videoInfo, estimates } from './zrodla.mjs'
 import { trialSymbols } from './proby.mjs'
 import { breakoutSide } from './kierunek.mjs'
 import { logEvent, errorText } from './zdarzenia.mjs'
@@ -128,11 +127,6 @@ function limited(limit) {
     })
 }
 
-export function fedQuery(now) {
-    return now.toISOString().slice(0,10) <= '2026-12-09' ?
-        'Fed rate decision in December' : 'Fed interest rate decision'
-}
-
 function recentArchivedNews(symbols, now) {
     const groups = new Map(symbols.map(symbol => [symbol, new Map()]))
     const day = new Date(+now - 30 * 86_400_000).toISOString().slice(0, 10)
@@ -197,9 +191,8 @@ function analysisPrices(quotes, now) {
     return quotes
 }
 
-async function report(symbols, now, withLeverageSample = false) {
+async function report(symbols, now) {
     const cutoff = sessionCutoff(now)
-    const policyQuery = fedQuery(now)
     const covered = symbols.filter(symbol => cik[symbol])
     const noCik = Object.fromEntries(symbols.filter(symbol => !cik[symbol] && companies[symbol]?.currency !== 'KRW').map(symbol =>
         [symbol, 'Brak CIK w tabeli zrodla.mjs, pominięto dane SEC']))
@@ -217,12 +210,8 @@ async function report(symbols, now, withLeverageSample = false) {
         marketNews: () => marketNews(now),
         social: () => watchX(now),
         substack: () => watchSubstack(now, 3),
-        hyperliquid: () => watchHyperliquid(),
-        perps: () => stockPerps(symbols, withLeverageSample),
         activity: () => batch(covered, symbol => exchangeActivity(symbol, now, url => nasdaq(() => download(url, { timeout: 6 })))),
         videos: () => batch(symbols.includes('MU') ? ['PARADYGMAT','MU','NVDA'] : symbols.includes('SNDK') ? ['PARADYGMAT','NVDA'] : ['NVDA'], key => videos(key, now, 3)),
-        prediction: () => batch(symbols.includes('MU') ? [policyQuery, 'Micron earnings'] : [policyQuery],
-            query => predictionMarkets(query, now)),
     })
     const loaded = result.data
     const ownership = await batch(covered, symbol => ownershipEvidence(symbol,
@@ -260,7 +249,7 @@ async function report(symbols, now, withLeverageSample = false) {
             filings: companyFilings, newsReactions: newsReactions(symbol, contextQuotes, [...articles.values()], companyFilings?.rows ?? [], now),
             fundamentals: loaded.fundamentals?.data[symbol] ?? null,
             capital: { ownership: ownership.data[symbol] ?? null, leverage: loaded.fundamentals?.data[symbol]?.leverage ?? null,
-                perp: loaded.perps?.items[symbol] ?? null, exchange: loaded.activity?.data[symbol] ?? null },
+                exchange: loaded.activity?.data[symbol] ?? null },
             estimates: loaded.estimates?.data[symbol] ?? null,
         }]
     }))
@@ -269,35 +258,20 @@ async function report(symbols, now, withLeverageSample = false) {
     const summary = { at: now.toISOString(), availableAt: new Date().toISOString(), cutoff, symbols, regime: regime(quotes, loaded.VIX3M), research,
         calendar: upcoming.filter(item => item.date >= now.toISOString().slice(0,10) &&
             (item.symbol === 'Rynek' || symbols.includes(item.symbol))),
-        news: loaded.news ?? null, social: loaded.social ?? null, hyperliquid: loaded.hyperliquid ?? null, videos: loaded.videos?.data ?? {},
+        news: loaded.news ?? null, social: loaded.social ?? null, videos: loaded.videos?.data ?? {},
         marketNews: loaded.marketNews ?? null, substack: loaded.substack ?? null,
-        perps: loaded.perps ?? null,
-        prediction: Object.values(loaded.prediction?.data ?? {}),
         study: investigation, errors: { ...result.errors, market: loaded.market?.errors ?? {},
             filings: { ...noCik, ...loaded.filings?.errors }, fundamentals: { ...noCik, ...loaded.fundamentals?.errors },
             signals: signalErrors,
             ownership: ownership.errors,
             activity: loaded.activity?.errors ?? {},
             estimates: loaded.estimates?.errors ?? {},
-            videos: loaded.videos?.errors ?? {}, prediction: loaded.prediction?.errors ?? {},
+            videos: loaded.videos?.errors ?? {},
             news: loaded.news?.errors ?? {}, social: loaded.social?.errors ?? {},
             marketNews: loaded.marketNews?.errors ?? result.errors.marketNews ?? {},
             substack: loaded.substack?.errors ?? result.errors.substack ?? {} },
     }
     return { summary, market: quotes }
-}
-
-function printPrediction(feed, max = 12) {
-    console.log('\nPolymarket · ' + feed.query + ' · ' + dateFmt(feed.observedAt))
-    if (!feed.events.length) console.log('Brak pasujących aktywnych kontraktów w odczycie.')
-    for (const event of feed.events.slice(0, max === 12 ? 3 : 1)) {
-        console.log(event.title + ' · ' + event.source)
-        for (const contract of [...event.contracts].sort((a,b) => Number(b.usable)-Number(a.usable) || b.implied-a.implied).slice(0,max)) {
-            console.log('  ' + pct(contract.implied) + '  ' + contract.question)
-            console.log('  spread ' + (Number.isFinite(contract.spread) ? (contract.spread * 100).toFixed(1) + ' p.p.' : '—') + ' · płynność ' + amount(contract.liquidity) +
-                ' USD · ' + (contract.flags.length ? contract.flags.join(', ') : 'pełny odczyt'))
-        }
-    }
 }
 
 function printStudy(result) {
@@ -341,9 +315,6 @@ function printEdge(report) {
         if (capital.leverage) console.log('  Dług ujawniony ' + billions(capital.leverage.reportedDebt) + ' · zadłużenie netto ' +
             billions(capital.leverage.netDebt) + ' · dług/kapitał własny ' + pct(capital.leverage.debtToEquity) +
             ' · bilans na ' + capital.leverage.periodEnd)
-        if (capital.perp) console.log('  ' + capital.perp.contract + ' · maks. ' + amount(capital.perp.maxLeverage) +
-            '× · open interest ' + amount(capital.perp.openInterest) + ' · funding ' + capital.perp.funding)
-        if (capital.perp?.leverageSample) printLeverageSample(row.symbol, capital.perp.leverageSample)
         for (const row of [...(capital.ownership?.insiders ?? []), ...(capital.ownership?.largeHolders ?? [])].slice(0, 2)) {
             console.log('  ' + row.form + ' · ' + dateFmt(row.acceptedAt) + ' · ' + row.status + ' · ' + row.url)
         }
@@ -381,13 +352,6 @@ function printEdge(report) {
             if (post.optionObservation) console.log('  ' + optionSummary(post.optionObservation))
         }
     }
-    for (const target of report.hyperliquid?.accounts ?? []) {
-        console.log('Hyperliquid · ' + target.label + ' · ' + (target.address ?
-            target.positions.length + ' pozycji w zwróconych danych · ' + target.fills.length + ' ostatnich wykonań' :
-            'oczekuje na publiczny adres 0x'))
-    }
-    if (report.hyperliquid?.error) console.log('Hyperliquid · ' + report.hyperliquid.error)
-    for (const market of report.prediction) printPrediction(market, 3)
     if (report.study) printStudy(report.study)
     const issues = Object.entries(report.errors).flatMap(([name, value]) =>
         typeof value === 'object' ? Object.entries(value).map(([key, problem]) => name + ' ' + key + ' · ' + problem) :
@@ -419,16 +383,6 @@ function printBasket(result) {
     for (const part of total.byPeriod) console.log('  ' + part.label.padEnd(10) + String(part.count).padStart(5) + ' okazji · średnia ' + pct2(part.mean))
 }
 
-function printLeverageSample(symbol, sample) {
-    if (!sample) {
-        console.log(symbol + ' · brak kontraktu na Hyperliquid XYZ')
-        return
-    }
-    console.log(symbol + ' · próba portfeli Hyperliquid XYZ · sprawdzono ' + sample.addressesChecked + '/' + sample.addressesSampled +
-        ' · otwarte pozycje ' + sample.openPositions + ' · dźwignia >1× ' + sample.withLeverage + '/' + sample.knownLeverage +
-        ' ze znaną dźwignią · long ' + sample.bySide.LONG.leveraged + ' · short ' + sample.bySide.SHORT.leveraged)
-}
-
 export async function researchCommand(args) {
     const [command, ...arguments_] = args
     const outputJson = arguments_.includes('--json')
@@ -438,15 +392,12 @@ export async function researchCommand(args) {
     switch (command) {
         case 'edge': {
             const persist = tokens.includes('--zapisz')
-            const withLeverageSample = tokens.includes('--dzwignia')
-            const symbols = [...new Set(tokens.filter(token => !['--zapisz', '--dzwignia'].includes(token)).map(token => token.toUpperCase()))]
+            const symbols = [...new Set(tokens.filter(token => token !== '--zapisz').map(token => token.toUpperCase()))]
             if (symbols.length > observedStocks.length || symbols.some(symbol => !/^[A-Z0-9][A-Z0-9.-]{0,12}$/.test(symbol))) {
                 throw new Error('Podaj do ' + observedStocks.length + ' symboli, np. edge MU 005930.KS. Bez argumentów: obserwowane spółki.')
             }
-            if (withLeverageSample && (!symbols.length || symbols.length > 3)) {
-                throw new Error('Z --dzwignia podaj od jednego do trzech symboli, np. edge MU NVDA --dzwignia.')
-            }
-            const { summary, market } = await report(symbols.length ? symbols : observedStocks, now, withLeverageSample)
+            symbols.forEach(checkSymbol)
+            const { summary, market } = await report(symbols.length ? symbols : observedStocks, now)
             result = summary
             if (persist) {
                 if (!Object.values(result.research).some(row => row.technicals)) {
@@ -457,19 +408,6 @@ export async function researchCommand(args) {
             if (!outputJson) printEdge(result)
             break
         }
-        case 'dzwignia': {
-            const symbols = [...new Set(tokens.map(token => token.toUpperCase()))]
-            if (!symbols.length || symbols.length > 3 || symbols.some(symbol => !observedStocks.includes(symbol))) {
-                throw new Error('Podaj od jednego do trzech obserwowanych symboli, np. papier dzwignia MU NVDA.')
-            }
-            result = await stockPerps(symbols, true)
-            if (!outputJson) for (const symbol of symbols) printLeverageSample(symbol, result.items[symbol]?.leverageSample)
-            break
-        }
-        case 'polymarket':
-            result = await predictionMarkets(tokens.join(' ') || fedQuery(now), now)
-            if (!outputJson) printPrediction(result)
-            break
         case 'material':
             if (tokens.length !== 1) throw new Error('Składnia: material <adres filmu lub ID>')
             result = await videoInfo(tokens[0])

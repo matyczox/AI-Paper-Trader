@@ -5,7 +5,7 @@ import { borrowFraction, fillPrice } from './kierunek.mjs'
 import { nyDate, regularOpen, regularClose } from './sesje.mjs'
 import { reactionBenchmark } from './reakcje-news.mjs'
 
-export function createIntradayEngine({source,history,funding={},events=[],context={},calendar=null,live=false,sessionClose=regularClose,requireForecast=live}) {
+export function createIntradayEngine({source,history,events=[],context={},calendar=null,live=false,sessionClose=regularClose,requireForecast=live}) {
     const targets = {N3:['S09'],N6:['S06'],N8:['S09'],N9:['S13']}
     const news = [...events, ...(context.news??[])].map(row=>({...row,ids:row.ids??targets[row.id]??[]}))
         .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
@@ -21,7 +21,6 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
     const indexes = ['SPY','QQQ','SMH','^VIX','^VXN']
     const barMs = 300000
     const minMs = 60000
-    const hourMs = 3600000
     const initialUsd = 10000
     const fee = 0.001
     const slippage = 0.001
@@ -208,15 +207,6 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
             s.reviewReason=['koniec okresu']
         }
     }
-    function getFunding(symbol, cutoff) {
-        const seen=(funding[symbol]??[]).filter(x=>x.at<=cutoff).slice(-360)
-        if(seen.length<360||(live&&cutoff-seen.at(-1).at>2*hourMs)||seen.some((x,i)=>i&&Math.abs(x.at-seen[i-1].at-hourMs)>30000)) return null
-        const rates=Array.from({length:15},(_,i)=>seen.slice(i*24,i*24+24).reduce((n,x)=>n+x.rate,0))
-        const actual=rates.pop()
-        const mean=rates.reduce((n,x)=>n+x,0)/rates.length
-        const sd=Math.sqrt(rates.reduce((n,x)=>n+(x-mean)**2,0)/(rates.length-1))
-        return {at:iso(seen.at(-1).at),ratePct:round(actual*100,5),z:sd?round((actual-mean)/sd):null}
-    }
     function dailyMetrics(rows) {
         if(rows.length<21) return null
         const a=indicators(rows), b=rows.at(-6)
@@ -322,7 +312,7 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
     function researchSources(data) {
         const {stock,news:items}=data
         return ['price','indices','volatility','korea',...(stock.now?.volume?['volume']:[]),
-            ...(data.fear?['fear']:[]),...(data.earnings?.length?['earnings']:[]),...(stock.funding?['funding']:[]),...items.map(row=>row.id)]
+            ...(data.fear?['fear']:[]),...(data.earnings?.length?['earnings']:[]),...items.map(row=>row.id)]
     }
     function validateResearch(s,reviews,extraEvidence) {
         assert.ok(Array.isArray(reviews),'research ma być listą wyników')
@@ -355,7 +345,7 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
             account: Object.fromEntries(Object.entries(account(s)).map(([k,x])=>[k,round(x)])),
             fear:sentimentAt(s),
             ...(live?{earnings:liveEarnings(s)}:{}),
-            missing:['Liczba portfeli na dźwigni', 'Pełny feed opcji, X, YouTube i Polymarket', 'Migawka konsensusu sprzed wydarzenia'],
+            missing:['Pełny feed opcji, X i YouTube', 'Migawka konsensusu sprzed wydarzenia'],
             market:Object.fromEntries(indexes.map(symbol=>{
                 const isVol=symbol.startsWith('^')
                 const prev=isVol?(history[symbol.slice(1)]?.series?.filter(([d])=>d<=previousDay(s.dayIndex)).at(-1)?.[1]??null):dailyMetrics(prior(s,symbol))
@@ -369,7 +359,7 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
                 const atr=recent.slice(1).reduce((n,b,j)=>n+Math.max(b.high-b.low,Math.abs(b.high-recent[j].close),Math.abs(b.low-recent[j].close)),0)/14
                 const b=rows.at(-1)
                 return {id,sector:sectors[i],prior:b?[b.close,b.low,b.high].map(p=>round(scaled(symbol,p))):null,
-                    daily:dailyMetrics(rows),atr14:round(scaled(symbol,atr)),now:intradayMetrics(s,symbol),funding:getFunding(symbol,s.cursor)}
+                    daily:dailyMetrics(rows),atr14:round(scaled(symbol,atr)),now:intradayMetrics(s,symbol)}
             }),
             active:s.orders.filter(o=>o.status==='open'||o.status==='pending').map(o=>({
                 order:o.orderId,id:o.id,side:o.side,state:o.status,budgetUsd:o.budgetUsd,terms:o.terms,
@@ -394,13 +384,12 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
         }
         if(p.fear) console.log('Fear & Greed '+p.fear.value+'/100 z '+p.fear.date)
         console.log('Korea teraz: '+Object.entries(p.korea).map(([k,v])=>k+' '+[v.dayPct,v.r5Pct,v.r20Pct].join('/')).join('; '))
-        console.log('kod branża | poprzednie C/L/H i stopy 1/5/20% RSI wol. wzgl. ATR14 | teraz O/L/H/C dzień% i 15m% RVOL | funding 24h%/z')
+        console.log('kod branża | poprzednie C/L/H i stopy 1/5/20% RSI wol. wzgl. ATR14 | teraz O/L/H/C dzień% i 15m% RVOL')
         for(const row of p.stocks) {
             const d=row.daily
             const now=row.now
             console.log(row.id+' '+row.sector+' | '+row.prior.join('/')+' '+[d.dayPct,d.r5Pct,d.r20Pct].join('/')+' '+d.rsi+' '+d.volRatio+' '+row.atr14+
-                ' | '+(now?[now.open,now.low,now.high,now.last].join('/')+' '+now.movePct+' '+(now.last15Pct??'—')+' '+(now.volume?.ratio!==null&&now.volume?.ratio!==undefined?now.volume.ratio+'×/'+now.volume.priorSessions+' ses.':'—'):'—')+
-                ' | '+(row.funding?row.funding.ratePct+'/'+row.funding.z:'—'))
+                ' | '+(now?[now.open,now.low,now.high,now.last].join('/')+' '+now.movePct+' '+(now.last15Pct??'—')+' '+(now.volume?.ratio!==null&&now.volume?.ratio!==undefined?now.volume.ratio+'×/'+now.volume.priorSessions+' ses.':'—'):'—'))
         }
         console.log('Aktywne '+JSON.stringify(p.active))
         console.log('Od ostatniej kontroli '+JSON.stringify(p.sinceLast))
@@ -492,7 +481,7 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
     function evidenceIds(s,visible) {
         const headlines=visible??news.filter(row=>Date.parse(row.at)<=s.cursor&&(!live||Date.parse(row.accessibleAt??row.at)<=s.cursor))
         return ['price','indices','volatility','korea',...(sentimentAt(s)?['fear']:[]),...(s.seen?['volume']:[]),
-            ...(liveEarnings(s)?.events.length?['earnings']:[]),...(symbols.some(symbol=>getFunding(symbol,s.cursor))?['funding']:[]),
+            ...(liveEarnings(s)?.events.length?['earnings']:[]),
             ...headlines.map(row=>row.id)]
     }
     function apply(s,decision,{extraEvidence=[],forecast}={}) {
@@ -519,7 +508,7 @@ export function createIntradayEngine({source,history,funding={},events=[],contex
         validatePassed(decision.passed)
         const copy=structuredClone(s)
         for(const a of actions) {
-            const symbol=codes[a.id]
+            const symbol=Object.hasOwn(codes,a.id) ? codes[a.id] : null
             assert.ok(symbol&&typeof a.reason==='string'&&a.reason.trim(),'Nieznany kod spółki lub brak reason')
             assert.ok(!a.newsIds||a.newsIds.every(id=>news.some(n=>n.id===id&&Date.parse(n.at)<=s.cursor&&(!live||Date.parse(n.accessibleAt??n.at)<=s.cursor))),'News spoza czasu decyzji')
             const o=copy.orders.find(o=>o.id===a.id&&['pending','open'].includes(o.status))

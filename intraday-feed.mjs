@@ -12,7 +12,6 @@ const barMs = 5*60_000
 const hour = 60*60_000
 const main = 'https://query1.finance.yahoo.com/v8/finance/chart/'
 const backup = 'https://query2.finance.yahoo.com/v8/finance/chart/'
-const fundingUrl = 'https://api.hyperliquid.xyz/info'
 
 async function inBatches(items,size,load) {
     const results = {}
@@ -89,20 +88,6 @@ async function headlineSnapshot(now, includeFilings, report) {
     return rows.filter(Boolean)
 }
 
-async function fundingHistory(symbol,now,old) {
-    const startTime=old?.length?old.at(-1).at-hour:now-17*24*hour
-    const r=await fetch(fundingUrl,{method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({type:'fundingHistory',coin:'xyz:'+symbol,startTime,endTime:now}),signal:AbortSignal.timeout(8500)})
-    if(!r.ok) throw new Error('Funding HTTP '+r.status)
-    const rows=await r.json()
-    if(!Array.isArray(rows)) throw new Error('Brak szeregu fundingu.')
-    const filled=new Map((old??[]).map(row=>[row.at,row]))
-    for(const row of rows) if(Number.isFinite(row.time)&&row.time<=now&&Number.isFinite(Number(row.fundingRate))) {
-        filled.set(row.time,{at:row.time,rate:Number(row.fundingRate)})
-    }
-    return [...filled.values()].sort((a,b)=>a.at-b.at).slice(-430)
-}
-
 function withCompletedSession(history,source,day,closeSession) {
     const open=regularOpen(day), close=closeSession(day)
     const count=(close-open)/barMs
@@ -121,11 +106,13 @@ function withCompletedSession(history,source,day,closeSession) {
 }
 
 export function createLiveFeed({closeSession,firstDay,contextSource=()=>null,extraSource=null,newsJournal=openNewsJournal(),candleDir=null,resumeDay=null,initialHealth={},consensusJournal=null}) {
-    let history={}, historyDay, sources={}, funding={}
-    let headlineAt=0,secAt=0,fundingAt=0,lastCalendarAt=0,quoteSlot=-1,earningsCalendar=null
+    let history={}, historyDay, sources={}
+    let headlineAt=0,secAt=0,lastCalendarAt=0,quoteSlot=-1,earningsCalendar=null
     let dailyAt=0,reportAt=0,extraAt=0,extrasRunning=false
     let consensusAt=-Infinity,consensusRunning=false
-    const errors={},health=structuredClone(initialHealth??{}),reports=[],extras={},retryAt=new Map()
+    const currentSources = new Set(['news','macro','sec','history','quotes','earnings','report','x','options','substack','consensus'])
+    const health = structuredClone(Object.fromEntries(Object.entries(initialHealth??{}).filter(([id])=>currentSources.has(id))))
+    const errors={},reports=[],extras={},retryAt=new Map()
     const healthHistory=Object.fromEntries(Object.entries(health).map(([key,row])=>[key,[row]]))
     const archive=candleArchive(candleDir)
     function record(name,attempt,issues={},covered=1,dataAt=null) {
@@ -278,22 +265,9 @@ export function createLiveFeed({closeSession,firstDay,contextSource=()=>null,ext
                 earningsCalendar={...value,observedAt,events:value.events.map(row=>row.observedAt?{...row,observedAt}:row)}
             }).catch(e=>report('earnings',{feed:e.message},0)))
         }
-        if(timestamp-fundingAt>=(errors.funding?5*60_000:hour)) {
-            fundingAt=timestamp
-            updates.push(inBatches(traded.filter(s=>s!=='VRT'),4,s=>fundingHistory(s,timestamp,funding[s])).then(rows=>{
-                const issues={}
-                let covered=0
-                for(const [symbol,r] of Object.entries(rows)) {
-                    if(r.value) funding[symbol]=r.value
-                    if(!r.value?.length || timestamp-r.value.at(-1).at>2*hour) issues[symbol]=r.error??'Brak aktualnej stawki'
-                    else covered++
-                }
-                report('funding',issues,covered)
-            }).catch(e=>report('funding',{feed:e.message},0)))
-        }
         await Promise.all(updates)
         history=withCompletedSession(history,sources,previousDay,closeSession)
-        return {source:sources,history,funding,events:newsJournal.at(now),errors:{...errors},health:structuredClone(health),
+        return {source:sources,history,events:newsJournal.at(now),errors:{...errors},health:structuredClone(health),
             healthHistory:structuredClone(healthHistory),supplemental:reports.at(-1)??null,reports:[...reports],
             extras:structuredClone(extras),earningsCalendar,newsCount:newsJournal.size,consensusHistory:consensusJournal?.histories()??{}}
     }

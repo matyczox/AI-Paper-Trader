@@ -9,7 +9,7 @@ import { createIntradayEngine } from './intraday-engine.mjs'
 import { createLiveFeed, traded } from './intraday-feed.mjs'
 import { openConsensusJournal } from './intraday-konsensus.mjs'
 import { valuationPacket, valuationSymbols } from './intraday-pakiet-wycen.mjs'
-import { compactPrediction, sessionSources } from './intraday-zrodla.mjs'
+import { sessionSources } from './intraday-zrodla.mjs'
 import { createRetailSession } from './intraday-detal-sesja.mjs'
 import { retailMode } from './intraday-detal-profil.mjs'
 import { startRetailAssessment } from './intraday-detal-ocena.mjs'
@@ -324,9 +324,9 @@ function supplemental() {
         const report=read(snapshotPath)
         const at=iso(Math.max(Date.parse(report.availableAt??report.at),statSync(snapshotPath).mtimeMs))
         const saved=decisionContext({},report,Date.parse(at))
-        return {at,regime:report.regime,prediction:saved.prediction.map(compactPrediction),
+        return {at,regime:report.regime,
             sources:{social:saved.social.slice(0,8),substack:saved.substack.slice(0,6),videos:saved.videos.slice(0,6),
-                optionSignals:saved.optionSignals.slice(0,12),hyperliquid:saved.hyperliquid,errors:saved.errors},
+                optionSignals:saved.optionSignals.slice(0,12),errors:saved.errors},
             research:Object.fromEntries(Object.entries(report.research??{}).map(([id,row])=>[id,{
                 evidence:row.datedEvidence,recentFilings:row.filings?.rows?.slice(0,2),estimates:row.estimates,valuation:row.valuation,capital:saved.capital[id],
                 newsReactions:row.newsReactions?{...row.newsReactions,events:row.newsReactions.events?.slice(0,3)}:null
@@ -341,11 +341,10 @@ function contextAt(data,cutoff) {
         return row?[[name,row]]:[]
     })
     if(!base&&!current.length) return null
-    const result={...base,at:base?.at??null,sources:{...base?.sources},prediction:base?.prediction??[],sourceTimes:{}}
-    const fields={x:'social',options:'optionSignals',substack:'substack',hyperliquid:'hyperliquid'}
+    const result={...base,at:base?.at??null,sources:{...base?.sources},sourceTimes:{}}
+    const fields={x:'social',options:'optionSignals',substack:'substack'}
     for(const [name,row] of current) {
-        if(name==='polymarket') result.prediction=row.value
-        else if(name==='options') {
+        if(name==='options') {
             const fresh=new Set(row.value.map(x=>x.id))
             result.sources.optionSignals=[...row.value,...(result.sources.optionSignals??[]).filter(x=>!fresh.has(x.id))].slice(0,24)
         }
@@ -369,8 +368,8 @@ export function packOf(engine,state,now,data,book,retailSession=null) {
     const {valuations,valuationRefs}=valuationPacket({history:data.history??{},source:data.source??{},
         consensusHistory:data.consensusHistory??{},asOf:state.cursor,day:d,seen:state.seen,usClose:closeSession})
     const refs=Object.entries({x:knownReport?.sources.social?.length,options:knownReport?.sources.optionSignals?.length,
-        substack:knownReport?.sources.substack?.length,hyperliquid:knownReport?.sources.hyperliquid?.accounts?.some(a=>a.address&&a.coverage?.length),
-        videos:knownReport?.sources.videos?.length,polymarket:knownReport?.prediction.some(r=>r.events?.length)})
+        substack:knownReport?.sources.substack?.length,
+        videos:knownReport?.sources.videos?.length})
         .filter(([,present])=>present).map(([id])=>id).concat(valuationRefs,retail?.evidenceIds??[])
     const knownHealth=Object.fromEntries(Object.entries(data.healthHistory??{}).map(([id,checks])=>
         [id,checks.findLast(row=>Date.parse(row.checkedAt)<=state.cursor)??{status:'pending',lastSuccessAt:null}]))
