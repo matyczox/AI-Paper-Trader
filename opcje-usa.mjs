@@ -38,7 +38,7 @@ export function printInfo(trade,quote,receivedAt){
     return {at,price:trade.price,size:trade.size,premium:round(100*trade.price*trade.size),side}
 }
 
-export async function collect(symbol,key,fetcher=fetch,clock=Date.now){
+export async function readChain(symbol,key,fetcher=fetch,clock=Date.now){
     if(!universe.includes(symbol)) throw Error('Wybierz spółkę z koszyka USA.')
     if(!key) throw Error('Brak MASSIVE_API_KEY. Nie pobrano notowań.')
     const start=clock(), day=nyDate.format(start)
@@ -59,7 +59,7 @@ export async function collect(symbol,key,fetcher=fetch,clock=Date.now){
         const page=await get(url)
         for(const row of page.results){
             const d=row.details
-            if(d?.shares_per_contract===100 && d.ticker?.startsWith('O:'+symbol) && d.expiration_date>=day && d.expiration_date<=until)
+            if(d?.shares_per_contract===100 && d.ticker?.startsWith('O:'+symbol)&&/^\d{6}[CP]\d{8}$/.test(d.ticker.slice(2+symbol.length)) && d.expiration_date>=day && d.expiration_date<=until)
                 chain.set(d.ticker,row)
         }
         url=page.next_url
@@ -68,6 +68,15 @@ export async function collect(symbol,key,fetcher=fetch,clock=Date.now){
     const rows=[...chain.values()]
     const base=rows.map(r=>r.underlying_asset).filter(r=>pos(r?.price)&&pos(r.last_updated)&&time(r.last_updated)<=clock()).sort((a,b)=>b.last_updated-a.last_updated)[0]
     const levels=gammaMap(rows,base?.price).slice(0,8)
+    const byExpiry=Object.entries(Object.groupBy(rows,r=>r.details.expiration_date))
+        .sort(([a],[b])=>a.localeCompare(b)).map(([expiry,contracts])=>({
+            expiry,levels:gammaMap(contracts,base?.price).slice(0,5)
+        }))
+    return {start,day,get,base,rows,levels,byExpiry}
+}
+
+export async function collect(symbol,key,fetcher=fetch,clock=Date.now){
+    const {start,day,get,base,rows,levels,byExpiry}=await readChain(symbol,key,fetcher,clock)
     const active=rows.filter(r=>pos(r.day?.volume)).sort((a,b)=>b.day.volume-a.day.volume).slice(0,5)
     const prints=[]
     let truncated=false, quoteErrors=0
@@ -90,7 +99,7 @@ export async function collect(symbol,key,fetcher=fetch,clock=Date.now){
         }
     }
     const receivedAt=clock(), spotAt=time(base?.last_updated)
-    return {symbol,day,receivedAt,from,to:start,spot:base?.price,spotAt,levels,contracts:rows.length,
+    return {symbol,day,receivedAt,from,to:start,spot:base?.price,spotAt,levels,byExpiry,contracts:rows.length,
         sampled:active.length,truncated,quoteErrors,prints,
         fresh:!!base&&spotAt<=receivedAt&&receivedAt-spotAt<=step&&receivedAt-start<=step&&isOpen(receivedAt,day)}
 }

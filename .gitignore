@@ -8,6 +8,8 @@
 *.key
 /panel.html
 /panel-kursy.js
+/skaner-panel.js
+/skaner-usa.lock
 /panel-wersja.js
 /portfel-5m-panel.js
 /proby-d-panel.js

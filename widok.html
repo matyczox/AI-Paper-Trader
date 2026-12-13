@@ -634,6 +634,18 @@ html{scroll-padding-top:14px}
 @media(max-width:720px){.tabs button:hover:not([aria-selected=true]){background:none}.tabs button[aria-selected=true]{background:#e5eeff}}
 .radSummary h2{letter-spacing:-.7px}
 .sil-map .sil-heat div:hover{outline:none}
+.krGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.krCard{margin:18px 0}
+.krCard .card-header{margin-bottom:14px}
+.krRow{display:block;padding:18px 16px;border-radius:17px;background:#f4f6fb;transition:background .15s}
+.krRow:hover{background:#e8efff;text-decoration:none}
+.krRow div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.krRow div+div{margin-top:7px}
+.krRow small{font-size:13px;color:var(--dim)}
+.krRow b,.krRow strong{font-size:16px;font-weight:600}
+.krCard .krWarning{background:#fff4da;color:#754800;padding:11px 14px;border-radius:12px;font-size:14px;margin-bottom:14px}
+.krCard p.meta{margin:14px 0 0;font-size:13px}
+@media(max-width:1050px){.krGrid{grid-template-columns:1fr}.krRow{padding:14px}.krRow small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -682,6 +694,7 @@ html{scroll-padding-top:14px}
 <select id="usFilter" aria-label="Grupa spółek"><option value="SMH">Półprzewodniki</option><option value="QQQ">Chmura i platformy</option><option value="SPY">Energia i chłodzenie</option><option value="">Wszystkie</option></select></div>
 <div id="silHeat" class="sil-heat" aria-label="Różnica wobec benchmarku w punktach procentowych"></div><div id="usTable"></div>
 </section>
+<div id="krOverview"></div>
 <div class="ov">
 <section class="card ov-status" id="status" data-state="" aria-label="Stan systemu" role="status">
 <div class="state"><span class="state-dot" aria-hidden="true"></span><div><span class="state-word" id="stateWord">—</span><span class="state-reason" id="stateReason" hidden></span></div></div>
@@ -752,6 +765,7 @@ html{scroll-padding-top:14px}
 <!-- Rynek: wykresy i tabela notowań -->
 <section id="p-rynek" role="tabpanel" aria-labelledby="t-rynek" tabindex="0" hidden>
 <h1 class="page-title">Rynek</h1>
+<div id="krMarket"></div>
 <div class="grid" id="rynek">
 <section class="card market" aria-labelledby="market-title">
 <div class="card-header"><div><h2 id="market-title">Indeksy i akcje</h2></div>
@@ -844,6 +858,7 @@ html{scroll-padding-top:14px}
 <!-- Opcje i X -->
 <section id="p-obserwowane" role="tabpanel" aria-labelledby="t-obserwowane" tabindex="0" hidden>
 <h1 class="page-title">Opcje i X</h1>
+<section class="card"><div class="card-header"><h2>Skaner półprzewodników</h2><button class="more" id="readScanner" type="button">Wczytaj zapis lokalny</button></div><div id="scanBoard"></div></section>
 <section class="card"><div class="card-header"><h2>Opcje USA · transakcje i gamma</h2><small class="meta">Massive · próbka, do 30 dni do wygaśnięcia</small></div><div id="usChain"></div></section>
 <section class="card" id="opcje" aria-labelledby="optionTitle">
 <div class="card-header"><div><h2 id="optionTitle">Alerty opcyjne i komentarze</h2><small class="meta" id="optionReadAt">Źródło X · wykonania wymagają potwierdzenia giełdowego</small></div>
@@ -1358,10 +1373,45 @@ function startSilica(){
     chart()
 }
 startSilica()
+function showScanner(){
+    const snapshot=window.silicaScanner
+    const box=$('scanBoard')
+    if(!snapshot?.rows?.length){
+        box.innerHTML='<p class="meta">Brak zapisanej sesji skanera. Panel nie uruchamia pobierania danych.</p>'
+        return
+    }
+    const age=Date.now()-snapshot.at
+    const fmtLevel=l=>'<div class="radDetail"><b>'+fmt(l.strike)+' USD</b><span>Call '+fmt(l.call)+' · Put '+fmt(l.put)+' USD</span></div>'
+    const rows=snapshot.rows.map(r=>{
+        const stale=age>30000||age<0||!r.fresh||Date.now()-r.spotAt>300000
+        return '<details class="radSheet"><summary>'+safe(r.symbol)+' · '+'<span data-scan-status>'+safe(stale?'odczyt historyczny lub niepełny':r.status)+'</span> · '+r.prints.length+' dużych transakcji</summary>'+
+            '<p class="meta">'+r.sampled+' kontraktów w strumieniu · '+r.contracts+' w łańcuchu · '+r.dropped+' odrzuconych komunikatów</p>'+
+            '<p>Premia łącznie '+fmt(r.premium)+' USD · serie na tym samym kontrakcie '+r.repeated.length+'</p>'+
+            list(r.prints.slice(-12).reverse().map(t=>safe(time(t.at))+' · '+safe(t.contract)+' · '+fmt(t.premium)+' USD · '+safe(t.side)))+
+            '<h3>Koncentracja gamma według wygaśnięcia</h3>'+
+            (r.byExpiry??[]).filter(g=>g.levels.length).map(g=>'<details><summary>'+safe(g.expiry)+'</summary>'+g.levels.map(fmtLevel).join('')+'</details>').join('')+'</details>'
+    })
+    box.innerHTML='<p class="meta">Odczyt '+safe(time(snapshot.at))+' · próg 100 tys. USD · okno do 5 min · gamma brutto dla ruchu o 1%. Strona dealera nieznana.</p>'+rows.join('')
+    box.querySelectorAll('[data-scan-status]').forEach((label,i)=>{
+        const until=Math.min(snapshot.at+30000,snapshot.rows[i].spotAt+300000)-Date.now()
+        if(until>=0 && until<=30000) setTimeout(()=>{label.textContent='odczyt historyczny lub niepełny'},until+1)
+    })
+}
+showScanner()
+$('readScanner').onclick=()=>{
+    const script=document.createElement('script')
+    script.src='skaner-panel.js?v='+Date.now()
+    script.onload=()=>{showScanner();script.remove()}
+    script.onerror=()=>{window.silicaScanner=null;showScanner();script.remove()}
+    document.head.append(script)
+}
+
+
 function drawUSA(){
     const b=d.usBoard, group=$('usFilter').value
     const age=b.date===sessionCutoff(new Date())?'ostatnia pełna sesja':'dane archiwalne'
     $('usAge').textContent=b.date+' · '+age+' · '+b.above+' z '+b.covered+' powyżej SMH · pokrycie '+b.covered+'/'+b.total
+    if(b.regime?.complete) $('usAge').textContent+=' · '+b.regime.state+' w USA · rośnie '+b.regime.rising+'/'+b.regime.covered
     const rows=b.rows.filter(r=>!group||r.benchmark===group).sort((a,b)=>(b.relative??-Infinity)-(a.relative??-Infinity))
     $('silHeat').innerHTML=rows.map(r=>{
         const c=r.relative>0?'42,200,146':r.relative<0?'247,92,102':'135,141,152'
@@ -1489,10 +1539,37 @@ if (d.fear) {
     $('fearMeter').append(marker)
 }
 const indexSymbols = ['SPY','QQQ','SMH']
+function koreaCard(analysisDate){
+    const rows=d.koreaBoard?.rows??[]
+    const index=rows.find(r=>r.symbol==='^KS11')
+    const date=index?.date??rows[0]?.date
+    const difference=analysisDate&&date&&analysisDate!==date
+    const title='<div class="card-header"><h2>Korea · rynek pamięci</h2><small class="meta">'+(date?'Seul · '+safe(date):'Oczekiwanie na notowania')+'</small></div>'
+    const regime=d.usBoard?.regime
+    const usState=regime?.complete&&d.usBoard.date===date&&!difference?'<p class="meta">USA · '+safe(regime.state)+' na tle SPY, QQQ i SMH. Wzrost w '+regime.rising+' z '+regime.covered+' spółek półprzewodnikowych.</p>':''
+    const summary=rows.map(r=>{
+        const isIndex=r.symbol==='^KS11'
+        const relative=Number.isFinite(r.vsKospiPp)?(r.vsKospiPp>0?'+':'')+fmt(r.vsKospiPp)+' pp do KOSPI':'Brak wspólnych sesji'
+        return '<a class="krRow" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.symbol)+'/history/" target="_blank" rel="noopener">'+
+            '<div><strong>'+safe(r.name)+'</strong><b class="'+sign(r.dayPct)+'">'+pct(r.dayPct/100)+'</b></div>'+
+            '<div><small>'+(isIndex?fmt(r.close)+' pkt':integer.format(r.close)+' KRW')+'</small>'+
+            '<small>'+safe(isIndex?'Indeks KRX':relative)+'</small></div>'+
+            (r.date!==date?'<small>'+safe(r.date)+'</small>':'')+'</a>'
+    }).join('')
+    const missing=['KOSPI','Samsung Electronics','SK hynix'].filter(n=>!rows.some(r=>r.name===n))
+    return '<section class="card krCard">'+title+
+        (difference?'<p class="krWarning">Osobna migawka z Korei. Raport USA z '+safe(analysisDate)+' nie uwzględnia tych notowań.</p>':'')+
+        '<div class="krGrid">'+summary+'</div>'+usState+
+        (missing.length?'<p class="meta">Brak potwierdzonego zamknięcia dla '+missing.join(', ')+'.</p>':'')+
+        '<p class="meta">Samsung i SK hynix pomagają ocenić sytuację producentów pamięci. Zmiany dotyczą zamkniętych sesji w Seulu. Źródło: Yahoo Finance.</p></section>'
+}
+$('krOverview').innerHTML=koreaCard(d.cutoff)
+$('krMarket').innerHTML=koreaCard(d.cutoff)
+
 const kospiSymbol = '^KS11'
 const indexNames = {SPY:'S&P 500', QQQ:'Nasdaq 100', SMH:'Półprzewodniki', [kospiSymbol]:'Korea Południowa'}
 const indexColors = {SPY:'#66839d', QQQ:'#9d84ff', SMH:'#00885e', [kospiSymbol]:'#f5bd78'}
-for (const symbol of [...indexSymbols, kospiSymbol]) {
+for (const symbol of indexSymbols) {
     const button = document.createElement('button')
     const q = quotes[symbol]
     const label = q?.name ?? symbol
@@ -1934,7 +2011,7 @@ function renderResearch() {
     </button>
     </aside></div>
     <div id="radNav" class="radNav">${panels.map(([label],i)=>'<button data-section="'+i+'">'+label+'</button>').join('')}</div>
-    <div id="radContent"></div>`
+    <div id="radContent"></div>${['MU','SNDK','NVDA','AMD','AVGO','MRVL','INTC'].includes(id)?koreaCard(stamp):''}`
     function section(i){
         for(const b of $('radNav').children)b.setAttribute('aria-pressed',String(+b.dataset.section===i))
         $('radContent').innerHTML=panels[i][1]

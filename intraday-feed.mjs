@@ -8,7 +8,7 @@ import { candleArchive } from './intraday-archiwum.mjs'
 import {universe as traded} from './usa.mjs'
 export {traded}
 const benchmarks = ['SPY','QQQ','SMH','^VIX','^VXN']
-const korea = ['^KS11','005930.KS','000660.KS']
+import {koreaSymbols as korea} from './korea.mjs'
 const barMs = 5*60_000
 const hour = 60*60_000
 const main = 'https://query1.finance.yahoo.com/v8/finance/chart/'
@@ -206,6 +206,7 @@ export function createLiveFeed({closeSession,firstDay,contextSource=()=>null,ext
         if(historyDay!==today || (errors.history&&timestamp-dailyAt>=15*60_000)) {
             dailyAt=timestamp
             const daily=await marketData([...traded,...benchmarks.slice(0,3),...korea],now,true,{cutoff:previousDay})
+            for(const id of korea) if(daily.data[id]) daily.data[id].observedAt=daily.fetchedAt
             history=historyDay===today?{...history,...daily.data}:daily.data
             report('history',daily.errors,Object.keys(daily.data).length)
             if(!history.SPY?.bars?.length) throw new Error('Brak historii SPY potrzebnej do startu sesji.')

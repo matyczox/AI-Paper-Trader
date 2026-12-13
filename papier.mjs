@@ -1,3 +1,4 @@
+import {koreaDisplay} from './korea.mjs'
 import {snapshots, latest} from './opcje-usa.mjs'
 import {research, dailyBoard} from './usa.mjs'
 import {usCalendar} from './sesje.mjs'
@@ -73,7 +74,15 @@ async function equity(symbol, usCutoff, now, { from, priorSeries } = {}) {
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) +
         (from ? '?period1=' + Date.parse(from + 'T00:00:00Z') / 1000 + '&period2=' + Math.ceil(+now / 1000) : '?range=2y') +
         '&interval=1d&events=div%2Csplits'
-    const result = JSON.parse(await download(url, { quiet: true })).chart.result?.[0]
+    const read=async address=>JSON.parse(await download(address,{quiet:true})).chart.result?.[0]
+    let result
+    try {
+        result=await read(url)
+        if(!result?.timestamp?.length) throw Error('Brak sesji w odpowiedzi Yahoo.')
+    } catch(error) {
+        if(instruments[symbol]?.currency!=='KRW') throw error
+        result=await read(url.replace('query1.finance.yahoo.com','query2.finance.yahoo.com'))
+    }
     const currency = instruments[symbol]?.currency ?? 'USD'
     const korean = currency === 'KRW'
     if (result?.meta.symbol !== symbol || !['EQUITY', 'ETF', 'INDEX'].includes(result.meta.instrumentType) || result.meta.currency !== currency ||
@@ -451,7 +460,7 @@ function renderPanel(snapshot = json(path('rynek.json'))) {
         }
     } catch {}
     const solPaused = existsSync(path('sol-wstrzymany.json'))
-    const data = { ...market, usCalendar, usOptions:latest(snapshots(),Date.now()), usBoard:dailyBoard(market.market,market.cutoff), solPaused, livePortfolio: live, arena: arenaPanelView(path('.')), trials: trialView(market.trials),
+    const data = { ...market, koreaBoard:koreaDisplay(market.market,market.updated), usCalendar, usOptions:latest(snapshots(),Date.now()), usBoard:dailyBoard(market.market,market.cutoff), solPaused, livePortfolio: live, arena: arenaPanelView(path('.')), trials: trialView(market.trials),
         retailTrial, retailObservation, retailReadAt: retailReadAt.toISOString() }
     const template = readFileSync(path('widok.html'), 'utf8')
     const revision=createHash('sha256').update(template)

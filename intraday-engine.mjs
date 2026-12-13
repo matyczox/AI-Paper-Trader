@@ -1,3 +1,4 @@
+import {koreaContext} from './korea.mjs'
 import {universe,coverage} from './usa.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -309,7 +310,7 @@ export function createIntradayEngine({source,history,events=[],context={},calend
     }
     function researchSources(data) {
         const {stock,news:items}=data
-        return ['price','indices','volatility','korea',...(stock.now?.volume?['volume']:[]),
+        return ['price','indices','volatility',...(Object.keys(data.korea??{}).length?['korea']:[]),...(stock.now?.volume?['volume']:[]),
             ...(data.fear?['fear']:[]),...(data.earnings?.length?['earnings']:[]),...items.map(row=>row.id)]
     }
     function validateResearch(s,reviews,extraEvidence) {
@@ -349,8 +350,7 @@ export function createIntradayEngine({source,history,events=[],context={},calend
                 const prev=isVol?(history[symbol.slice(1)]?.series?.filter(([d])=>d<=previousDay(s.dayIndex)).at(-1)?.[1]??null):dailyMetrics(prior(s,symbol))
                 return [symbol,{prev,current:intradayMetrics(s,symbol)}]
             })),
-            korea:Object.fromEntries(['^KS11','005930.KS','000660.KS'].map((symbol,i)=>[
-                ['KOSPI','pamięć 1','pamięć 2'][i], dailyMetrics((history[symbol]?.bars??[]).filter(b=>b.date<=day))])),
+            korea:koreaContext(history,s.cursor,dailyMetrics,day),
             stocks:Object.entries(codes).map(([id,symbol],i)=>{
                 const rows=prior(s,symbol)
                 const recent=rows.slice(-15)
@@ -381,7 +381,7 @@ export function createIntradayEngine({source,history,events=[],context={},calend
             console.log(key+' poprzednia sesja '+hist+now)
         }
         if(p.fear) console.log('Fear & Greed '+p.fear.value+'/100 z '+p.fear.date)
-        console.log('Korea teraz: '+Object.entries(p.korea).map(([k,v])=>k+' '+[v.dayPct,v.r5Pct,v.r20Pct].join('/')).join('; '))
+        console.log('Korea · zamknięte sesje: '+Object.entries(p.korea).map(([k,v])=>k+' '+v.date+' '+[v.dayPct,v.r5Pct,v.r20Pct].join('/')).join('; '))
         console.log('kod branża | poprzednie C/L/H i stopy 1/5/20% RSI wol. wzgl. ATR14 | teraz O/L/H/C dzień% i 15m% RVOL')
         for(const row of p.stocks) {
             const d=row.daily
@@ -478,7 +478,7 @@ export function createIntradayEngine({source,history,events=[],context={},calend
     }
     function evidenceIds(s,visible) {
         const headlines=visible??news.filter(row=>Date.parse(row.at)<=s.cursor&&(!live||Date.parse(row.accessibleAt??row.at)<=s.cursor))
-        return ['price','indices','volatility','korea',...(sentimentAt(s)?['fear']:[]),...(s.seen?['volume']:[]),
+        return ['price','indices','volatility',...(Object.keys(koreaContext(history,s.cursor,undefined,currentDay(s))).length?['korea']:[]),...(sentimentAt(s)?['fear']:[]),...(s.seen?['volume']:[]),
             ...(liveEarnings(s)?.events.length?['earnings']:[]),
             ...headlines.map(row=>row.id)]
     }

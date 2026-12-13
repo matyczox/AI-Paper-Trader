@@ -54,3 +54,17 @@ Reguła kontrolna symuluje za 500 USD jedną pozycję do końca sesji przy duże
 ### Testy
 
 `node --test --test-concurrency=2 test-*.mjs` uruchamia zestaw offline na Node.js 24. Testy korzystają z syntetycznych świec. Dodatkowa powtórka K9 wymaga prywatnego zestawu plików historycznych.
+
+### Korea i skaner obserwacyjny
+
+Sekcja Korea obejmuje KOSPI, Samsung Electronics i SK hynix. Obowiązuje strefa Asia/Seoul. Zamknięcia dzienne są dopuszczane godzinę po standardowym zamknięciu KRX. Porównanie z indeksem wymaga dwóch zgodnych dat. Odczyty starsze niż 96 godzin są pomijane przy tworzeniu kontekstu. Panel pokazuje datę sesji i oznacza różnicę między migawkami z Korei i USA. Model nie może składać zleceń na instrumenty koreańskie.
+
+Wskaźnik zgodności rynku USA wymaga danych SPY, QQQ, SMH i siedmiu spółek. Zgodny wzrost lub spadek oznacza wspólny kierunek trzech ETF-ów i większości spółek. To opis obserwacji bez prognozy i bez zmiany strategii.
+
+Skaner jest domyślnie wyłączony. Nie startuje z panelem, harmonogramem ani symulatorem. Osobny tryb skaner-usa.mjs z argumentem --sesja wymaga Node 24, klucza MASSIVE_API_KEY oraz uprawnień do łańcucha, transakcji i kwotowań opcji USA w czasie rzeczywistym. Dostawca może naliczać opłaty. Skaner nie wysyła wiadomości ani zleceń. Przy zamknięciu rynku kończy pracę.
+
+Zakres to maksymalnie 120 najaktywniejszych standardowych kontraktów na każdą z siedmiu spółek, do 30 dni do wygaśnięcia. Co około cztery minuty następuje ponowne pobranie łańcucha i subskrypcja. W trakcie zmiany mogą wystąpić przerwy. Dane nie obejmują całego rynku. Próg premii to 100 tys. USD. Seria oznacza co najmniej dwie duże transakcje tego samego kontraktu w oknie do pięciu minut. Strona agresora jest przybliżona na podstawie kwotowań sprzed transakcji. Warunki wykonania są przechowywane, ale strategie wielonogowe nie są rekonstruowane.
+
+Zmiany stanu i transakcje są zapisywane lokalnie w skaner-alerty.jsonl oraz skaner-zdarzenia.jsonl. Przycisk w Opcjach odczytuje wyłącznie lokalny skaner-panel.js. Po 30 sekundach bez aktualizacji odczyt należy traktować jako historyczny. Ten moduł jest oddzielony od testowanych wariantów Areny. Pozostają one przy ręcznych próbkach REST. Brak danych nie jest sygnałem.
+
+Dokumentacja dostawcy obejmuje [transakcje](https://massive.com/docs/websocket/options/trades) i [kwotowania](https://massive.com/docs/websocket/options/quotes). Standardowe godziny notowań określa [KRX](https://global.krx.co.kr/contents/GLB/06/0602/0602010201/GLB0602010201T1.jsp).

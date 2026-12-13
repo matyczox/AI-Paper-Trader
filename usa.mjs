@@ -19,6 +19,18 @@ export const focus = Object.freeze(['NVDA','AMD','AVGO','MRVL','MU','SNDK','INTC
 export const research = Object.freeze([...focus,...universe.filter(s=>!focus.includes(s))])
 const pp = (x,y) => Number.isFinite(x)&&Number.isFinite(y) ? +(x-y).toFixed(3) : null
 
+// Opis zgodności ruchów. Nie wyznacza kierunku zlecenia.
+export function regime(market,changes){
+    const benchmarks=['SPY','QQQ','SMH'].map(id=>market[id])
+    const valid=changes.filter(Number.isFinite)
+    const rising=valid.filter(n=>n>0).length,falling=valid.filter(n=>n<0).length
+    const complete=valid.length===focus.length&&benchmarks.every(Number.isFinite)
+    const state=!complete?'brak pełnych danych':
+        benchmarks.every(n=>n>0)&&rising>valid.length/2?'zgodny wzrost':
+        benchmarks.every(n=>n<0)&&falling>valid.length/2?'zgodny spadek':'mieszany'
+    return {state,complete,rising,falling,covered:valid.length,benchmarkPct:market}
+}
+
 export function dailyBoard(market={}, date) {
     const rows = research.map(symbol=>{
         const [segment,benchmark]=coverage[symbol]
@@ -29,7 +41,11 @@ export function dailyBoard(market={}, date) {
         return {symbol,segment,benchmark,change,relative,volume:valid ? stock.volumeRatio : null}
     })
     const chips=rows.filter(r=>r.benchmark==='SMH' && r.relative!==null)
-    return {date,rows,covered:chips.length,above:chips.filter(r=>r.relative>0).length,total:focus.length}
+    const returns=Object.fromEntries(['SPY','QQQ','SMH'].map(id=>{
+        const q=market[id]
+        return [id,date&&q?.date===date&&Number.isFinite(q.day)?+(100*q.day).toFixed(3):null]
+    }))
+    return {date,rows,regime:regime(returns,chips.map(x=>x.change)),covered:chips.length,above:chips.filter(r=>r.relative>0).length,total:focus.length}
 }
 
 // Porównuj wyłącznie zamknięte świece z tej samej minuty i sesji.
@@ -44,5 +60,10 @@ export function sectorContext(engine,state,packet) {
         return {symbol,segment,benchmark,relativePp:relative}
     })
     const chips=rows.filter(r=>r.benchmark==='SMH' && r.relativePp!==null)
-    return {rows,covered:chips.length,aboveSMH:chips.filter(r=>r.relativePp>0).length,total:focus.length}
+    const anchor=engine.closedBars(state,'SMH').at(-1)?.at
+    const returns=Object.fromEntries(['SPY','QQQ','SMH'].map(id=>{
+        const tick=engine.closedBars(state,id).at(-1)
+        return [id,tick&&tick.at===anchor?packet.market[id]?.current?.movePct??null:null]
+    }))
+    return {rows,regime:regime(returns,chips.map(x=>byId[x.symbol]?.now?.movePct)),covered:chips.length,aboveSMH:chips.filter(r=>r.relativePp>0).length,total:focus.length}
 }
